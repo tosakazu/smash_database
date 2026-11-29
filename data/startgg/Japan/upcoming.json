@@ -1,11 +1,11 @@
 {
-  "generated_at": 1795975471,
+  "generated_at": 1795986270,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 53,
+  "count": 55,
   "tournaments": [
     {
       "tournament_id": 971849,
@@ -17,14 +17,14 @@
       "city": "台東区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 11,
+      "num_attendees": 10,
       "url": "/tournament/30-606",
       "events": [
         {
           "event_id": 1749191,
           "event_slug": "tournament/30-606/event/on",
           "event_name": "シングルス（１on１トーナメント）",
-          "num_entrants": 11,
+          "num_entrants": 10,
           "type": 1,
           "start_at": 1796025600
         }
@@ -86,14 +86,14 @@
       "city": "神戸市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 17,
+      "num_attendees": 18,
       "url": "/tournament/weekly-1-7",
       "events": [
         {
           "event_id": 1761084,
           "event_slug": "tournament/weekly-1-7/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 17,
+          "num_entrants": 18,
           "type": 1,
           "start_at": 1796032800
         }
@@ -1206,14 +1206,14 @@
       "city": "横浜市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 33,
+      "num_attendees": 34,
       "url": "/tournament/circuit-1",
       "events": [
         {
           "event_id": 1753987,
           "event_slug": "tournament/circuit-1/event/sp1on1",
           "event_name": "sp1on1",
-          "num_entrants": 33,
+          "num_entrants": 34,
           "type": 1,
           "start_at": 1797642000
         }
@@ -1239,6 +1239,52 @@
           "num_entrants": 54,
           "type": 1,
           "start_at": 1797645600
+        }
+      ]
+    },
+    {
+      "tournament_id": 965383,
+      "tournament_slug": "tournament/big-lagoon-10",
+      "tournament_name": "BIG LAGOON Ⅴ",
+      "start_at": 1797728400,
+      "end_at": 1797764400,
+      "is_online": false,
+      "city": "新潟市",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 95,
+      "url": "/tournament/big-lagoon-10",
+      "events": [
+        {
+          "event_id": 1735732,
+          "event_slug": "tournament/big-lagoon-10/event/big-lagoon",
+          "event_name": "BIG LAGOON Ⅴ",
+          "num_entrants": 95,
+          "type": 1,
+          "start_at": 1797728400
+        }
+      ]
+    },
+    {
+      "tournament_id": 960506,
+      "tournament_slug": "tournament/21-20",
+      "tournament_name": "真・スマのみや#21",
+      "start_at": 1797732000,
+      "end_at": 1797762600,
+      "is_online": false,
+      "city": "佐野市",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 30,
+      "url": "/tournament/21-20",
+      "events": [
+        {
+          "event_id": 1725150,
+          "event_slug": "tournament/21-20/event/super-smash-bros-ultimate-singles",
+          "event_name": "大会",
+          "num_entrants": 30,
+          "type": 1,
+          "start_at": 1797735600
         }
       ]
     }
