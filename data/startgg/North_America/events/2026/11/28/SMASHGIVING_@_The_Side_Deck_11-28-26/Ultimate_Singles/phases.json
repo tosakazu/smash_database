@@ -1,0 +1,83 @@
+{
+  "event_id": 1760194,
+  "event_name": "Ultimate Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2462568,
+      "name": "Phase 1 Swiss",
+      "order": 1,
+      "bracket_type": "SWISS",
+      "num_seeds": 48,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3539100,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2462575,
+      "name": "Top Cut DE",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 16,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3539107,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2462580,
+      "name": "Redemption RR Pools",
+      "order": 3,
+      "bracket_type": "ROUND_ROBIN",
+      "num_seeds": 30,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3539112,
+          "display": "1"
+        },
+        {
+          "id": 3539132,
+          "display": "2"
+        },
+        {
+          "id": 3539133,
+          "display": "3"
+        },
+        {
+          "id": 3539134,
+          "display": "4"
+        },
+        {
+          "id": 3547099,
+          "display": "5"
+        },
+        {
+          "id": 3547110,
+          "display": "6"
+        }
+      ]
+    },
+    {
+      "id": 2462583,
+      "name": "Redemption Top Cut DE",
+      "order": 4,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 12,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3539118,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
