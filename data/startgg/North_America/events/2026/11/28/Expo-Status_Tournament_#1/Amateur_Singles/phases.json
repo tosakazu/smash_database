@@ -1,0 +1,35 @@
+{
+  "event_id": 1762589,
+  "event_name": "Amateur Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2465699,
+      "name": "Bracket",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 32,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3542940,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2471768,
+      "name": "Top 8 Amateur",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3551062,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}

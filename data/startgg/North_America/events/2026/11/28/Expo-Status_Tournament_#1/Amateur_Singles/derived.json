@@ -3,26 +3,26 @@
   "event_id": 1762589,
   "tournament_name": "Expo-Status Tournament #1",
   "event_name": "Amateur Singles",
-  "num_entrants": 0,
+  "num_entrants": 32,
   "is_class_virtual": false,
   "parent_event_id": null,
   "class_letter": null,
   "is_offline": true,
   "results": {
-    "n_standings": 0,
-    "min_placement": null,
-    "has_de_phase": false,
+    "n_standings": 20,
+    "min_placement": 1,
+    "has_de_phase": true,
     "has_gf_recorded": null
   },
   "is_1on1": true,
   "not_1on1_reason": null,
   "calendar": {
-    "date": "2026-11-28",
-    "end_date": "2026-11-29",
+    "date": "2026-12-01",
+    "end_date": "2026-12-01",
     "timezone": "America/Mexico_City",
     "country_code": "MX",
     "holidays": "MX",
-    "is_weekend_real": true,
+    "is_weekend_real": false,
     "is_force_weekend_period": false
   },
   "names": {
@@ -39,7 +39,9 @@
   },
   "class_bracket": {
     "all_phases_class": false,
-    "phase_group_ids": []
+    "phase_group_ids": [
+      3551062
+    ]
   },
   "place": {
     "geo": null,
