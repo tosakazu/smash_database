@@ -1,11 +1,11 @@
 {
-  "generated_at": 1796331880,
+  "generated_at": 1796342666,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 64,
+  "count": 66,
   "tournaments": [
     {
       "tournament_id": 978002,
@@ -132,14 +132,14 @@
       "city": "大阪市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 10,
+      "num_attendees": 11,
       "url": "/tournament/359-act",
       "events": [
         {
           "event_id": 1765687,
           "event_slug": "tournament/359-act/event/ultimate-singles",
           "event_name": "Ultimate singles",
-          "num_entrants": 10,
+          "num_entrants": 11,
           "type": 1,
           "start_at": 1796380800
         }
@@ -209,14 +209,14 @@
       "city": "仙台市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 20,
+      "num_attendees": 21,
       "url": "/tournament/mini-1-2",
       "events": [
         {
           "event_id": 1742700,
           "event_slug": "tournament/mini-1-2/event/super-smash-bros-singles-tournament",
           "event_name": "Super Smash Bros. Singles Tournament",
-          "num_entrants": 20,
+          "num_entrants": 21,
           "type": 1,
           "start_at": 1796428800
         }
@@ -324,14 +324,14 @@
       "city": "北名古屋市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 16,
+      "num_attendees": 17,
       "url": "/tournament/1-327",
       "events": [
         {
           "event_id": 1762521,
           "event_slug": "tournament/1-327/event/conquer-the-world",
           "event_name": "conquer the world",
-          "num_entrants": 16,
+          "num_entrants": 17,
           "type": 1,
           "start_at": 1796446800
         }
@@ -539,14 +539,14 @@
       "city": "相模原市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 14,
+      "num_attendees": 15,
       "url": "/tournament/2-sumanken",
       "events": [
         {
           "event_id": 1764154,
           "event_slug": "tournament/2-sumanken/event/super-smash-bros-ultimate-singles",
           "event_name": "橋本オフトーナメント",
-          "num_entrants": 14,
+          "num_entrants": 15,
           "type": 1,
           "start_at": 1796547600
         }
@@ -938,14 +938,14 @@
       "city": "福岡市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 11,
+      "num_attendees": 12,
       "url": "/tournament/7th-anniversary",
       "events": [
         {
           "event_id": 1766699,
           "event_slug": "tournament/7th-anniversary/event/1on1",
           "event_name": "1on1トーナメント",
-          "num_entrants": 11,
+          "num_entrants": 12,
           "type": 1,
           "start_at": 1797040800
         }
@@ -1099,14 +1099,14 @@
       "city": "福岡市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 99,
+      "num_attendees": 100,
       "url": "/tournament/revival-17_",
       "events": [
         {
           "event_id": 1767387,
           "event_slug": "tournament/revival-17_/event/1on1",
           "event_name": "1on1トーナメント",
-          "num_entrants": 95,
+          "num_entrants": 96,
           "type": 1,
           "start_at": 1797127200
         }
@@ -1500,6 +1500,52 @@
           "num_entrants": 1,
           "type": 1,
           "start_at": 1798023600
+        }
+      ]
+    },
+    {
+      "tournament_id": 978013,
+      "tournament_slug": "tournament/24-623",
+      "tournament_name": "24(木)上野スマコミ#623(オープン)",
+      "start_at": 1798099200,
+      "end_at": 1798120800,
+      "is_online": false,
+      "city": "台東区",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 2,
+      "url": "/tournament/24-623",
+      "events": [
+        {
+          "event_id": 1762456,
+          "event_slug": "tournament/24-623/event/on",
+          "event_name": "シングルス（１on１トーナメント）",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1798099200
+        }
+      ]
+    },
+    {
+      "tournament_id": 980085,
+      "tournament_slug": "tournament/hit-219_-maesuma-hit-219_osaka",
+      "tournament_name": "マエスマ'HIT#219_大阪 / Maesuma'HIT#219_Osaka",
+      "start_at": 1798106400,
+      "end_at": 1798120800,
+      "is_online": false,
+      "city": "大阪市",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 0,
+      "url": "/tournament/hit-219_-maesuma-hit-219_osaka",
+      "events": [
+        {
+          "event_id": 1766698,
+          "event_slug": "tournament/hit-219_-maesuma-hit-219_osaka/event/singles-tournament",
+          "event_name": "Singles Tournament",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1798106400
         }
       ]
     }
