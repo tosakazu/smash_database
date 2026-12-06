@@ -1,0 +1,49 @@
+{
+  "event_id": 1765586,
+  "event_name": "Ultimate Singles 3:00PM",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2469565,
+      "name": "Bracket",
+      "order": 1,
+      "bracket_type": "SWISS",
+      "num_seeds": 22,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3548410,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2469566,
+      "name": "Top 8",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3548411,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2469567,
+      "name": "Amateur Bracket",
+      "order": 4,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 14,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3548412,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
