@@ -345,7 +345,7 @@ players, set ids that are not in the standings) and the index (paths that do not
 exist). Several hundred findings are normal — entrants without an account, tournaments
 that never ran a bracket — and consumers tolerate them, so the run only watches for a
 jump: with `--baseline` the counts per kind are compared with the file; within the
-tolerance the file is updated, above it the run prints `REGRESSION:` lines and exits 2.
+tolerance (`--tolerance`, or 0.2% of the kind's own count when that is larger) the file is updated, above it the run prints `REGRESSION:` lines and exits 2.
 After confirming a jump is legitimate, `--write-baseline` accepts it.
 
 ### 5.7 Repair tools (run by hand)
