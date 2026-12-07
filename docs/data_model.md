@@ -280,6 +280,32 @@ An existing directory is not overwritten (`build_class_virtual_tournaments.py --
 
 #### Class brackets run on Challonge
 
+The Challonge API allows each app only a small number of requests per month. SPSP therefore has several Challonge apps
+and uses one per main tournament; a waitlist item says which app created its bracket (`challonge_app`, 0 when absent), and
+the script reads it with that app's client credentials (`CHALLONGE_CLIENT_ID` / `CHALLONGE_CLIENT_SECRET` for app 0,
+`CHALLONGE_CLIENT_ID_<n>` / `CHALLONGE_CLIENT_SECRET_<n>` for app n). A bracket whose app has no credentials here stays on
+the list with a warning. An HTTP 429 stops the asking for that app only.
+
+The script also asks as little as it can:
+a waiting bracket costs one request (the tournament, for its state) and the participants and the matches are read only once
+the state is `complete` / `awaiting_review`; and after an HTTP 429 the rest of the run asks nothing (the rate-limit headers
+of the 429 are printed).
+
+A bracket is waited for only until 6 hours after its main event ended (`CLOSE_AFTER_HOURS`, counted from start.gg's end
+time). The first run after that reads it in full whatever its Challonge state and closes it: it is taken as it stands and
+leaves the waitlist, so it is never asked about again (results entered on Challonge later are not picked up). Taken as it
+stands = the reported sets, and placements for the players already out (single elimination: lost once; double
+elimination: lost twice) as 1 + the players still in + the players out at a later stage — the final placement when only
+the last rounds are missing, never a better one. Players still in get no placement. `challonge.json` then carries
+`closed_unfinished: true`. A bracket with no set reported, or of a type that cannot be ranked this way (round robin,
+swiss), is marked done without being ingested.
+
+If that closing read does not get through (HTTP 429 once the app is out of requests, or errors), it is tried again once
+a day (`CLOSE_RETRY_EVERY_HOURS`: about 30 and 54 hours after the main event ended; the runs in between ask nothing), and
+only until 72 hours after the main event ended (`DROP_AFTER_HOURS`). From then on it is marked done without a
+request and without being ingested, so a bracket that cannot be read does not keep spending the app's requests. Its
+results are not in the data; a main event with no date known is never dropped.
+
 A TO can also run a class bracket on Challonge from the SPSP site; the counted ones are listed by
 the SPSP Worker (`GET https://spsp.games/api/class_waitlist`). `scripts/common/challonge_classes.py`
 writes each one whose Challonge state is `complete` (or `awaiting_review` with every set reported: all

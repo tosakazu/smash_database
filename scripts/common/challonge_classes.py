@@ -4,16 +4,21 @@
 A TO creates a class bracket (B/C/D/E) on Challonge from the SPSP page; when it is marked as counted, the
 SPSP Worker lists it at GET <waitlist URL>:
     {"ok": true, "items": [{"id", "parent_event_id", "parent_tournament_id", "class_letter", "name",
-                            "challonge_id", "challonge_url", "created_at"}]}
+                            "challonge_id", "challonge_url", "created_at", "challonge_app"}]}
+challonge_app = the number of the SPSP Challonge app the bracket was created through (0 when absent). The Challonge API
+allows each app only a small number of requests, so SPSP has several apps and uses one per main tournament; a bracket can
+only be read with the client credentials of the app that created it (challonge_credentials).
 Each participant carries misc = "startgg:<start.gg user id>" (set by the SPSP page), which ties it to the player.
 
-For every listed bracket whose Challonge state is "complete", this writes the same files as a start.gg class
+For every listed bracket whose Challonge state is "complete" (and, CLOSE_AFTER_HOURS after the main event ended, for
+every bracket as it stands then: see close_due; one that could still not be read DROP_AFTER_HOURS after the main event
+leaves the list without being ingested: see drop_due), this writes the same files as a start.gg class
 bracket (build_class_virtual_tournaments.py):
     <parent event dir>/class_phases/<letter>_virtual/{attr.json, standings.json, matches.json}
 plus challonge.json (the Challonge source: participants and matches with start.gg ids). The ranking build
 treats the directory as a lower-class virtual event (placement scoring only; matches.json stays empty as for
 start.gg classes, whose sets are learned through the parent event).
-Brackets still in progress are left for the next run. If the same parent event already has a start.gg class
+Brackets still in progress before that are left for the next run. If the same parent event already has a start.gg class
 bracket with that letter, the start.gg one wins and the Challonge one is skipped with a warning.
 
 Two steps, so that a bracket is marked done only after its files were pushed:
@@ -22,7 +27,8 @@ Two steps, so that a bracket is marked done only after its files were pushed:
   python -m scripts.common.challonge_classes mark-done --region Japan --done-in done_ids.txt
   (if a TO deleted a class meanwhile, the Worker answers status "deleted": its directory is removed again,
    so commit and push once more)
-Environment: CHALLONGE_CLIENT_ID / CHALLONGE_CLIENT_SECRET (fetch; the SPSP Challonge app, API v2.1), SPSP_CLASS_DONE_KEY (mark-done). Waitlist: --waitlist-url (default
+Environment: CHALLONGE_CLIENT_ID / CHALLONGE_CLIENT_SECRET (fetch; the SPSP Challonge app number 0, API v2.1) and
+CHALLONGE_CLIENT_ID_<n> / CHALLONGE_CLIENT_SECRET_<n> for the apps n = 1..9, SPSP_CLASS_DONE_KEY (mark-done). Waitlist: --waitlist-url (default
 $SPSP_CLASS_WAITLIST_URL or https://spsp.games/api/class_waitlist) or --waitlist-file (a saved response, for tests).
 Run from the repository root.
 """
@@ -34,6 +40,8 @@ import os
 import re
 import shutil
 import sys
+import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -54,6 +62,20 @@ CLASS_MATCHES_FILE = "class_matches.json"
 # not play the main event: always left out of SPSP (no placement, not counted as having played, no head-to-head)
 _MISC_RE = re.compile(r"^\s*startgg:(\d+)(:nocount)?\s*$")
 TIMEOUT = 60
+# Challonge states in which every set may be in: only then are the participants and the matches read
+READY_STATES = ("complete", "awaiting_review")
+# this long after its main event ended, a bracket is closed whatever its Challonge state: it is read once more in full,
+# taken as it stands (or dropped when nothing can be taken) and never asked about again (close_due)
+CLOSE_AFTER_HOURS = 6
+# a bracket that could still not be closed this long after its main event ended (Challonge kept refusing or failing the
+# one read) is taken off the waitlist without being asked about again and without being ingested (drop_due)
+DROP_AFTER_HOURS = 72
+# SPSP Challonge apps are numbered 0..CHALLONGE_APPS_MAX-1 (the SPSP Worker's CHALLONGE_APPS_MAX)
+CHALLONGE_APPS_MAX = 10
+# when the closing read does not get through, it is tried again once a day, not in every run (close_try_due).
+# RUN_EVERY_HOURS = how often the fetch runs (download-japan: every 3 hours): the width of the slot one run falls into
+CLOSE_RETRY_EVERY_HOURS = 24
+RUN_EVERY_HOURS = 3
 
 
 # ── pure parts (tested without the network) ──
@@ -165,6 +187,45 @@ def placements_from_bracket(parsed: dict) -> dict[int, int]:
     if missing:
         raise ValueError(f"{len(missing)} participant(s) without a result")
     return {p: 1 + sum(1 for q in stage.values() if q > stage[p]) for p in pids}
+
+
+def placements_unfinished(parsed: dict) -> dict[int, int]:
+    """Challonge participant id → placement for the players already out of a bracket that was never played to the end
+    (closed CLOSE_AFTER_HOURS after the main event). Players still in get none (they are left out of the standings;
+    their reported sets still count as sets). placement = 1 + the players still in + the players out at a later stage:
+    exactly the final placement when only the last rounds are missing, and never better than it otherwise.
+      single elimination: out at the first loss (stages as in placements_from_bracket).
+      double elimination: out at the second loss.
+    Raises ValueError for a bracket type it cannot rank."""
+    ttype = (parsed.get("tournament_type") or "").lower()
+    ms = [m for m in parsed["matches"] if m.get("winner_pid") is not None and m.get("loser_pid") is not None]
+    pids = {p["challonge_id"] for p in parsed["participants"]}
+    ms.sort(key=lambda m: (abs(m.get("round") or 0), m["challonge_id"]))
+    stage = {}
+    if ttype == "single elimination":
+        final_round = max(1, (max(2, len(pids)) - 1).bit_length())
+        for m in ms:
+            r = m.get("round") or 0
+            if r >= 1:
+                stage[m["loser_pid"]] = r
+        for m in ms:
+            if (m.get("round") or 0) == 0:          # third-place match
+                stage[m["winner_pid"]] = final_round - 0.5
+                stage[m["loser_pid"]] = final_round - 1
+    elif ttype == "double elimination":
+        losers_rounds = [-(m.get("round") or 0) for m in ms if (m.get("round") or 0) < 0]
+        top = (max(losers_rounds) if losers_rounds else 0) + 1
+        n_loss = {}
+        for m in ms:
+            pid, r = m["loser_pid"], m.get("round") or 0
+            n_loss[pid] = n_loss.get(pid, 0) + 1
+            if n_loss[pid] >= 2:
+                stage[pid] = -r if r < 0 else top
+    else:
+        raise ValueError(f"cannot rank a {ttype or 'unknown'} bracket")
+    stage = {p: s for p, s in stage.items() if p in pids}
+    n_in = len(pids) - len(stage)
+    return {p: 1 + n_in + sum(1 for q in stage.values() if q > stage[p]) for p in stage}
 
 
 def standings_from(parsed: dict) -> tuple[list[dict], list[str], list[int]]:
@@ -285,6 +346,30 @@ def load_waitlist(args) -> list[dict]:
     return data.get("items") or []
 
 
+def challonge_credentials(environ) -> dict[int, tuple[str, str]]:
+    """SPSP Challonge app number → (client id, client secret), for the apps whose two values are both set.
+    App 0: CHALLONGE_CLIENT_ID / CHALLONGE_CLIENT_SECRET; app n (1..): CHALLONGE_CLIENT_ID_<n> / CHALLONGE_CLIENT_SECRET_<n>."""
+    out = {}
+    for n in range(CHALLONGE_APPS_MAX):
+        suffix = f"_{n}" if n else ""
+        cid, sec = environ.get(f"CHALLONGE_CLIENT_ID{suffix}"), environ.get(f"CHALLONGE_CLIENT_SECRET{suffix}")
+        if cid and sec:
+            out[n] = (cid, sec)
+    return out
+
+
+def item_app(item: dict) -> int | None:
+    """The Challonge app number of a waitlist item (0 when absent: listed before SPSP had several apps); None if not a number."""
+    v = item.get("challonge_app")
+    if v is None:
+        return 0
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return None
+    return n if 0 <= n < CHALLONGE_APPS_MAX else None
+
+
 def challonge_token(client_id: str, client_secret: str) -> str:
     """OAuth client-credentials token of the SPSP Challonge app with the application scope: it reads every tournament
     created through the app (TOs authorise the app with "Log in with Challonge" on the SPSP site and create the class
@@ -309,13 +394,70 @@ def _get_all(path: str, headers: dict) -> list[dict]:
         page += 1
 
 
-def fetch_challonge(challonge_id, token: str) -> dict:
+def fetch_challonge(challonge_id, token: str, full: bool = False) -> dict:
+    """One request while the bracket is still being played (the tournament alone tells the state); the participants and
+    the matches (two more requests) are read only once every set may be in (complete / awaiting_review), or with `full`
+    (the bracket is being closed). The Challonge API allows few requests per month for the whole SPSP app, so a bracket
+    that is not ready must cost as little as it can."""
     h = {**CHALLONGE_HEADERS, "Authorization": f"Bearer {token}", "Authorization-Type": "v2",
          "Content-Type": "application/vnd.api+json"}
     base = f"/application/tournaments/{int(challonge_id)}"
     r = requests.get(f"{CHALLONGE_API}{base}.json", headers=h, timeout=TIMEOUT)
     r.raise_for_status()
-    return parse_challonge(r.json(), _get_all(f"{base}/participants.json", h), _get_all(f"{base}/matches.json", h))
+    tournament = r.json()
+    state = ((tournament.get("data", tournament).get("attributes")) or {}).get("state")
+    if state not in READY_STATES and not full:
+        return parse_challonge(tournament, [], [])
+    return parse_challonge(tournament, _get_all(f"{base}/participants.json", h), _get_all(f"{base}/matches.json", h))
+
+
+def close_due(parent_attr: dict, now: float) -> bool:
+    """Whether a waiting bracket is closed in this run: CLOSE_AFTER_HOURS after its main event ended (start.gg's end
+    time, else the start). A class bracket is played on the day of its main event; one the TO never finished or never
+    closed on Challonge would otherwise be asked about for ever, and each ask spends the app's Challonge requests.
+    Until then it is asked in every run (one request); a main event with no date known is never closed."""
+    ref = parent_attr.get("end_timestamp") or parent_attr.get("timestamp")
+    try:
+        return now - float(ref) >= CLOSE_AFTER_HOURS * 3600
+    except (TypeError, ValueError):
+        return False
+
+
+def close_try_due(parent_attr: dict, now: float) -> bool:
+    """Whether this run does the closing read of a bracket that is due to be closed. The first run after
+    CLOSE_AFTER_HOURS does; if Challonge refuses or fails it, the read is tried again only once per
+    CLOSE_RETRY_EVERY_HOURS (so at about 6, 30 and 54 hours after the main event, until drop_due), not in every run:
+    each try spends the app's Challonge requests. Nothing is stored between runs: a run asks when the time since the
+    main event ended falls in the first RUN_EVERY_HOURS of a retry period, which one run in a period does."""
+    ref = parent_attr.get("end_timestamp") or parent_attr.get("timestamp")
+    try:
+        since_close = now - float(ref) - CLOSE_AFTER_HOURS * 3600
+    except (TypeError, ValueError):
+        return False
+    return since_close >= 0 and since_close % (CLOSE_RETRY_EVERY_HOURS * 3600) < RUN_EVERY_HOURS * 3600
+
+
+def drop_due(parent_attr: dict, now: float) -> bool:
+    """Whether a waiting bracket is given up in this run: DROP_AFTER_HOURS after its main event ended (same clock as
+    close_due). The closing read normally takes it off the list in the first run after CLOSE_AFTER_HOURS; one still
+    listed this much later means that read never got through (HTTP 429 once the app is out of requests, or errors), and
+    every further try (one per CLOSE_RETRY_EVERY_HOURS, see close_try_due) spends the app's requests for the other brackets. It is marked done without a request and without
+    being ingested (its results are lost). A main event with no date known is never dropped."""
+    ref = parent_attr.get("end_timestamp") or parent_attr.get("timestamp")
+    try:
+        return now - float(ref) >= DROP_AFTER_HOURS * 3600
+    except (TypeError, ValueError):
+        return False
+
+
+def rate_limit_info(response) -> str:
+    """The rate-limit headers of a 429 (numbers and times only, nothing credential-related), to learn the real limits."""
+    headers = getattr(response, "headers", None) or {}
+    try:
+        keep = {k: str(v)[:60] for k, v in headers.items() if re.search(r"ratelimit|retry-after", k, re.I)}
+    except Exception:
+        return ""
+    return ", ".join(f"{k}={v}" for k, v in sorted(keep.items()))
 
 
 def event_paths(region_dir: Path) -> dict[int, str]:
@@ -383,8 +525,8 @@ def challonge_progress(parsed: dict) -> tuple[int, int]:
 
 
 def cmd_fetch(args) -> int:
-    client_id, client_secret = os.environ.get("CHALLONGE_CLIENT_ID"), os.environ.get("CHALLONGE_CLIENT_SECRET")
-    if not (client_id and client_secret):
+    creds = challonge_credentials(os.environ)
+    if not creds:
         print("CHALLONGE_CLIENT_ID / CHALLONGE_CLIENT_SECRET are not set — skipping Challonge class brackets")
         return 0
     from scripts.common.region import class_support, load_region_classifier
@@ -396,7 +538,10 @@ def cmd_fetch(args) -> int:
     items = load_waitlist(args)
     paths = event_paths(region_dir)
     # done = ids to tell the Worker after the push: ingested ones and ones decided not to ingest (excluded)
-    done, n_written, n_excluded, n_wait, n_warn, token = [], 0, 0, 0, 0, None
+    done, n_written, n_excluded, n_wait, n_warn = [], 0, 0, 0, 0
+    tokens: dict[int, str] = {}                   # Challonge app number → its token (asked for once per run, when first needed)
+    now = args.now if args.now is not None else time.time()
+    limited: set[int] = set()                     # apps Challonge answered 429 for in this run: do not ask those again
     groups: dict[tuple[str, str], list] = {}      # (parent dir, letter) → completed Challonge candidates
     print(f"[challonge] waitlist {len(items)}")
     for it in items:
@@ -410,12 +555,41 @@ def cmd_fetch(args) -> int:
             print(f"  wait {label}: parent event {it.get('parent_event_id')} not downloaded yet"); n_wait += 1
             continue
         try:
-            if token is None:
-                token = challonge_token(client_id, client_secret)
-            parsed = fetch_challonge(it["challonge_id"], token)
+            parent_attr = json.loads((Path(parent_path) / "attr.json").read_text(encoding="utf-8"))
+            closing, dropping = close_due(parent_attr, now), drop_due(parent_attr, now)
+            asking = not closing or close_try_due(parent_attr, now)
+        except Exception:
+            closing = dropping = False
+            asking = True
+        if dropping:             # before anything is asked: giving up must not cost a request (not even the token)
+            print(f"  EXCLUDE {label}: still waiting {DROP_AFTER_HOURS} h after the main event (Challonge could not be "
+                  f"read in time) — marked done without asking and without ingesting")
+            done.append(it.get("id")); n_excluded += 1
+            continue
+        if not asking:           # the closing read did not get through earlier: tried again once a day, not now
+            print(f"  wait {label}: not asked — the closing read is tried once every {CLOSE_RETRY_EVERY_HOURS} h"); n_wait += 1
+            continue
+        # the bracket can only be read with the credentials of the app that created it (the request limit is per app too)
+        app = item_app(it)
+        if app not in creds:
+            print(f"  WARN {label}: no credentials for Challonge app {it.get('challonge_app')!r} "
+                  f"(CHALLONGE_CLIENT_ID_<n> / CHALLONGE_CLIENT_SECRET_<n>) — next run retries"); n_warn += 1
+            continue
+        if app in limited:
+            print(f"  wait {label}: not asked — Challonge is refusing requests (429) for app {app} in this run"); n_wait += 1
+            continue
+        try:
+            if app not in tokens:
+                tokens[app] = challonge_token(*creds[app])
+            parsed = fetch_challonge(it["challonge_id"], tokens[app], full=closing)
         except Exception as e:   # network, HTTP error, or an unexpected response shape: skip this one, keep the rest
             # never print the exception text: keep anything credential-related out of the (public) Actions log
             status = getattr(getattr(e, "response", None), "status_code", None)
+            if status == 429:    # out of requests: asking for the next bracket only spends more. Stop asking in this run
+                info = rate_limit_info(getattr(e, "response", None))
+                print(f"  WARN {label}: Challonge refused the request (HTTP 429{f'; ' + info if info else ''}) — next run retries")
+                limited.add(app); n_warn += 1
+                continue
             if status == 404:    # the bracket was deleted on Challonge: nothing will ever come, take it off the list
                 print(f"  EXCLUDE {label}: not found on Challonge (deleted) — marked done without ingesting")
                 done.append(it.get("id")); n_excluded += 1
@@ -435,12 +609,30 @@ def cmd_fetch(args) -> int:
                     parsed["placements_computed"] = True
                     print(f"  info {label}: not finalized on Challonge (awaiting_review) — placements computed from the bracket")
             except Exception as e:
-                print(f"  WARN {label}: awaiting_review but the placements could not be computed ({type(e).__name__}: "
-                      f"{str(e)[:150]}) — next run retries"); n_warn += 1
-                continue
-        elif parsed["state"] != "complete":
+                if not closing:
+                    print(f"  WARN {label}: awaiting_review but the placements could not be computed ({type(e).__name__}: "
+                          f"{str(e)[:150]}) — next run retries"); n_warn += 1
+                    continue
+        elif parsed["state"] != "complete" and not closing:
             print(f"  wait {label}: Challonge state {parsed['state']}"); n_wait += 1
             continue
+        if parsed["state"] != "complete" and all(p.get("final_rank") is None for p in parsed["participants"]):
+            # closed without being finished (CLOSE_AFTER_HOURS after the main event; 2026-11-12 user decision): taken as
+            # it stands — the reported sets, and placements for the players already out — and never asked about again
+            try:
+                place = placements_unfinished(parsed) if parsed["matches"] else {}
+            except ValueError:
+                place = {}
+            if not place:
+                print(f"  EXCLUDE {label}: closed {CLOSE_AFTER_HOURS} h after the main event with Challonge state "
+                      f"{parsed['state']} and no placement to take — marked done without ingesting")
+                done.append(it.get("id")); n_excluded += 1
+                continue
+            for p in parsed["participants"]:
+                p["final_rank"] = place.get(p["challonge_id"])
+            parsed["closed_unfinished"] = True
+            print(f"  info {label}: closed {CLOSE_AFTER_HOURS} h after the main event with Challonge state {parsed['state']} "
+                  f"— taken as it stands ({len(parsed['matches'])} sets, {len(place)} of {len(parsed['participants'])} placed)")
         not_in_main = mark_not_in_main(parsed, main_event_uids(Path(parent_path)))
         if not_in_main:
             print(f"  WARN {label}: {len(not_in_main)} participant(s) did not enter the main event (and are not :nocount) "
@@ -583,6 +775,7 @@ def main(argv=None) -> int:
     f.add_argument("--waitlist-file", default=None, help="read the waitlist from a saved response instead")
     f.add_argument("--done-out", default=None, help="write the ids of the brackets written, one per line")
     f.add_argument("--dry-run", action="store_true")
+    f.add_argument("--now", type=float, default=None, help="the time of this run in epoch seconds (tests)")
     d = sub.add_parser("mark-done", help="tell the SPSP Worker which brackets were written (after the push)")
     d.add_argument("--done-in", required=True)
     d.add_argument("--region", required=True, help="where to remove brackets the TO deleted meanwhile")

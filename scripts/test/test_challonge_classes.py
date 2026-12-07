@@ -1,4 +1,6 @@
 """challonge_classes: Challonge lower-class brackets → class_phases/<letter>_virtual (no network)."""
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -214,6 +216,9 @@ class FetchTests(unittest.TestCase):
         self.patches = [mock.patch.object(region, "load_region_classifier", lambda r: None),
                         mock.patch.object(region, "class_support", lambda clf: CLS),
                         mock.patch.object(cc, "challonge_token", lambda cid, sec: "t"),
+                        # the parent event of these tests is from 1970: without this every bracket would be closed at once
+                        mock.patch.object(cc, "close_due", lambda attr, now: False),
+                        mock.patch.object(cc, "drop_due", lambda attr, now: False),
                         mock.patch.dict(os.environ, {"CHALLONGE_CLIENT_ID": "i", "CHALLONGE_CLIENT_SECRET": "s"})]
         for p in self.patches:
             p.start()
@@ -225,7 +230,7 @@ class FetchTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_fetch(self, response):
-        with mock.patch.object(cc, "fetch_challonge", lambda cid, token: response):
+        with mock.patch.object(cc, "fetch_challonge", lambda cid, token, full=False: response):
             return cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt"])
 
     def test_writes_the_virtual_event_when_complete(self):
@@ -363,9 +368,9 @@ class FetchTests(unittest.TestCase):
             json.dump({"ok": True, "items": [
                 {"id": 5, "parent_event_id": 777, "class_letter": "B", "name": "a", "challonge_id": 555, "challonge_url": "u"},
                 {"id": 7, "parent_event_id": 777, "class_letter": "B", "name": "b", "challonge_id": 557, "challonge_url": "u"}]}, f)
-        full = parsed_response()
+        big = parsed_response()
         small = parsed_response(); small["matches"] = small["matches"][:1]; small["id"] = 557
-        with mock.patch.object(cc, "fetch_challonge", lambda cid, token: full if cid == 557 else small):
+        with mock.patch.object(cc, "fetch_challonge", lambda cid, token, full=False: big if cid == 557 else small):
             cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt"])
         vdir = os.path.join(self.parent, "class_phases", "B_virtual")
         self.assertEqual(json.load(open(os.path.join(vdir, "challonge.json")))["spsp_class_id"], 7)
@@ -392,17 +397,86 @@ class FetchTests(unittest.TestCase):
     def test_deleted_on_challonge_is_excluded(self):
         import requests
         resp = mock.Mock(status_code=404)
-        def gone(cid, token):
+        def gone(cid, token, full=False):
             raise requests.HTTPError("404", response=resp)
         with mock.patch.object(cc, "fetch_challonge", gone):
             cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt"])
         self.assertEqual(open("done.txt").read(), "5\n")
         self.assertFalse(os.path.exists(os.path.join(self.parent, "class_phases")))
 
+    def test_rate_limited_stops_asking_in_this_run(self):
+        import requests
+        with open(os.path.join(self.parent, "attr.json")) as f:
+            attr = json.load(f)
+        with open("data/startgg/Japan/tournaments.jsonl", "w") as f:
+            f.write(json.dumps({"tournament_id": 1, "name": "T", "events": [
+                {"event_id": 777, "event_name": "Singles", "path": self.parent}]}) + "\n")
+        with open("waitlist.json", "w") as f:
+            json.dump({"ok": True, "items": [
+                {"id": n, "parent_event_id": 777, "class_letter": "B", "name": "T Bクラス", "challonge_id": 500 + n,
+                 "challonge_url": "https://challonge.com/x"} for n in (5, 6, 7)]}, f)
+        self.assertEqual(attr["event_id"], 777)
+        asked = []
+        def limited(cid, token, full=False):
+            asked.append(cid)
+            raise requests.HTTPError("429", response=mock.Mock(status_code=429, headers={"Retry-After": "3600", "Set-Cookie": "x"}))
+        out = io.StringIO()
+        with mock.patch.object(cc, "fetch_challonge", limited), contextlib.redirect_stdout(out):
+            rc = cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(asked, [505])                      # the 2nd and 3rd brackets are not asked
+        self.assertIn("HTTP 429; Retry-After=3600", out.getvalue())
+        self.assertNotIn("Set-Cookie", out.getvalue())
+        self.assertEqual(open("done.txt").read(), "")
+
+    def test_each_bracket_is_read_with_the_credentials_of_its_app(self):
+        import requests
+        with open("waitlist.json", "w") as f:
+            json.dump({"ok": True, "items": [
+                dict({"id": n, "parent_event_id": 777, "class_letter": "B", "name": "T Bクラス", "challonge_id": 500 + n,
+                      "challonge_url": "https://challonge.com/x"}, **({} if app is None else {"challonge_app": app}))
+                for n, app in ((1, None), (2, 1), (3, 1), (4, 2), (5, 3), (6, "x"), (7, 0))]}, f)
+        tokens, asked = [], []
+        def token(cid, sec):
+            tokens.append((cid, sec))
+            return "tok-" + cid
+        def fetch(cid, tok, full=False):
+            asked.append((cid, tok))
+            if tok == "tok-id1":      # app 1 is out of requests; the others are not
+                raise requests.HTTPError("429", response=mock.Mock(status_code=429, headers={}))
+            return {"id": cid, "state": "underway", "participants": [], "matches": [], "n_incomplete": 0}
+        out = io.StringIO()
+        env = {"CHALLONGE_CLIENT_ID": "id0", "CHALLONGE_CLIENT_SECRET": "SECRET-0", "CHALLONGE_CLIENT_ID_1": "id1",
+               "CHALLONGE_CLIENT_SECRET_1": "SECRET-1", "CHALLONGE_CLIENT_ID_2": "id2", "CHALLONGE_CLIENT_SECRET_2": "SECRET-2",
+               "CHALLONGE_CLIENT_ID_3": "id3"}                                    # app 3: the secret is missing
+        with mock.patch.dict(os.environ, env), mock.patch.object(cc, "challonge_token", token), \
+                mock.patch.object(cc, "fetch_challonge", fetch), contextlib.redirect_stdout(out):
+            rc = cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt"])
+        self.assertEqual(rc, 0)
+        # one token per app, asked for when first needed; no app number = app 0; app 1 is not asked again after its 429
+        self.assertEqual(tokens, [("id0", "SECRET-0"), ("id1", "SECRET-1"), ("id2", "SECRET-2")])
+        self.assertEqual(asked, [(501, "tok-id0"), (502, "tok-id1"), (504, "tok-id2"), (507, "tok-id0")])
+        text = out.getvalue()
+        self.assertIn("for app 1 in this run", text)
+        self.assertIn("WARN #5", text); self.assertIn("no credentials for Challonge app 3", text)
+        self.assertIn("WARN #6", text)
+        self.assertNotIn("SECRET-", text)
+        self.assertNotIn("tok-", text)
+        self.assertEqual(open("done.txt").read(), "")
+
+    def test_credentials(self):
+        self.assertEqual(cc.challonge_credentials({"CHALLONGE_CLIENT_ID": "a", "CHALLONGE_CLIENT_SECRET": "b",
+                                                   "CHALLONGE_CLIENT_ID_2": "c", "CHALLONGE_CLIENT_SECRET_2": "d",
+                                                   "CHALLONGE_CLIENT_ID_4": "e", "CHALLONGE_CLIENT_SECRET_4": "",
+                                                   "CHALLONGE_CLIENT_ID_10": "x", "CHALLONGE_CLIENT_SECRET_10": "y"}),
+                         {0: ("a", "b"), 2: ("c", "d")})
+        self.assertEqual([cc.item_app(i) for i in ({}, {"challonge_app": 0}, {"challonge_app": "3"}, {"challonge_app": 10},
+                                                   {"challonge_app": -1}, {"challonge_app": "x"})], [0, 0, 3, None, None, None])
+
     def test_challonge_failures_skip_only_that_bracket(self):
         import requests
         for exc in (requests.Timeout("t"), requests.HTTPError("503"), KeyError("data")):
-            def boom(cid, token, exc=exc):
+            def boom(cid, token, full=False, exc=exc):
                 raise exc
             with mock.patch.object(cc, "fetch_challonge", boom):
                 rc = cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt"])
@@ -437,6 +511,173 @@ class FetchTests(unittest.TestCase):
         self.run_fetch(parsed_response())
         self.assertEqual(self.run_mark_done({5: "deleted"}), 0)
         self.assertFalse(os.path.exists(os.path.join(self.parent, "class_phases", "B_virtual")))
+
+
+class RequestSavingTests(unittest.TestCase):
+    """The Challonge API allows few requests: a bracket that is not ready costs one request, an old one is asked rarely."""
+
+    def fetch(self, state):
+        calls = []
+        def get(url, **kw):
+            calls.append(url.split("/v2.1")[1])
+            body = ({"data": {"id": "9", "type": "tournament", "attributes": {"state": state, "name": "n"}}}
+                    if url.endswith("/tournaments/9.json") else {"data": []})
+            return mock.Mock(status_code=200, json=lambda: body, raise_for_status=lambda: None)
+        with mock.patch.object(cc.requests, "get", get):
+            parsed = cc.fetch_challonge(9, "t")
+        return parsed, calls
+
+    def test_not_ready_reads_the_tournament_only(self):
+        for state in ("pending", "underway", "group_stages_underway"):
+            parsed, calls = self.fetch(state)
+            self.assertEqual(calls, ["/application/tournaments/9.json"])
+            self.assertEqual(parsed["state"], state)
+            self.assertEqual(parsed["matches"], [])
+
+    def test_ready_reads_participants_and_matches(self):
+        for state in ("complete", "awaiting_review"):
+            _, calls = self.fetch(state)
+            self.assertEqual(calls, ["/application/tournaments/9.json", "/application/tournaments/9/participants.json",
+                                     "/application/tournaments/9/matches.json"])
+
+    def test_closing_reads_everything_whatever_the_state(self):
+        calls = []
+        def get(url, **kw):
+            calls.append(url.split("/v2.1")[1])
+            body = ({"data": {"id": "9", "type": "tournament", "attributes": {"state": "underway", "name": "n"}}}
+                    if url.endswith("/tournaments/9.json") else {"data": []})
+            return mock.Mock(status_code=200, json=lambda: body, raise_for_status=lambda: None)
+        with mock.patch.object(cc.requests, "get", get):
+            cc.fetch_challonge(9, "t", full=True)
+        self.assertEqual(len(calls), 3)
+
+    def test_close_due(self):
+        end = 1_800_000_000
+        attr = {"timestamp": end - 6 * 3600, "end_timestamp": end}
+        self.assertFalse(cc.close_due(attr, end + 5 * 3600))
+        self.assertTrue(cc.close_due(attr, end + 6 * 3600))
+        self.assertTrue(cc.close_due({"timestamp": end}, end + 7 * 3600))      # no end time: from the start
+        self.assertFalse(cc.close_due({}, end))                                # no date known: never closed
+
+    def test_drop_due(self):
+        end = 1_800_000_000
+        attr = {"timestamp": end - 3600, "end_timestamp": end}
+        self.assertFalse(cc.drop_due(attr, end + 71 * 3600))
+        self.assertTrue(cc.drop_due(attr, end + 72 * 3600))
+        self.assertTrue(cc.drop_due({"timestamp": end}, end + 73 * 3600))     # no end time: from the start
+        self.assertFalse(cc.drop_due({}, end))                                # no date known: never dropped
+
+    def test_close_try_due(self):
+        end = 1_800_000_000
+        attr = {"timestamp": end - 3600, "end_timestamp": end}
+        due = [h for h in range(0, 72, 3) if cc.close_try_due(attr, end + h * 3600)]
+        self.assertEqual(due, [6, 30, 54])                                    # runs every 3 hours: one asks per day
+        self.assertFalse(cc.close_try_due({}, end))
+
+    def test_placements_unfinished(self):
+        b = ParseTests.bracket
+        # single elimination, 6 players, final not played: 1 and 2 still in
+        self.assertEqual(cc.placements_unfinished(b("single elimination", [(1, 3, 6), (1, 4, 5), (2, 1, 4), (2, 2, 3)], 6)),
+                         {3: 3, 4: 3, 5: 5, 6: 5})
+        # played unevenly (one semifinal missing): the players out are never placed better than they can end
+        self.assertEqual(cc.placements_unfinished(b("single elimination", [(1, 3, 6), (1, 4, 5), (2, 1, 4)], 6)),
+                         {4: 4, 5: 5, 6: 5})
+        # double elimination, 4 players, grand final not played: 4 and 2 are out (two losses), 1 and 3 still in
+        self.assertEqual(cc.placements_unfinished(
+            b("double elimination", [(1, 1, 4), (1, 2, 3), (2, 1, 2), (-1, 3, 4), (-2, 3, 2)], 4)), {2: 3, 4: 4})
+        self.assertEqual(cc.placements_unfinished(b("single elimination", [], 4)), {})
+        with self.assertRaises(ValueError):
+            cc.placements_unfinished(b("round robin", [(1, 1, 2)], 3))
+
+    def run_fetch(self, parsed_by_full, hours_after_end, token=None):
+        """One waiting bracket (#3, parent event ended at `end`); returns (asked [full flags], done ids, output, challonge.json).
+        parsed_by_full: {full flag: parsed bracket}, or a function called like fetch_challonge (to make it fail)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd(); os.chdir(tmp)
+            try:
+                parent = "data/startgg/Japan/events/2026/10/20/T/Singles"
+                os.makedirs(parent)
+                end = 1_800_000_000
+                with open(os.path.join(parent, "attr.json"), "w") as f:
+                    json.dump({"event_id": 777, "event_name": "Singles", "tournament_name": "T", "timestamp": end - 3600,
+                               "end_timestamp": end}, f)
+                with open(os.path.join(parent, "standings.json"), "w") as f:
+                    json.dump({"data": [{"placement": i, "user_id": 1000 + i} for i in range(1, 5)]}, f)
+                with open("data/startgg/Japan/tournaments.jsonl", "w") as f:
+                    f.write(json.dumps({"tournament_id": 1, "name": "T",
+                                        "events": [{"event_id": 777, "event_name": "Singles", "path": parent}]}) + "\n")
+                with open("waitlist.json", "w") as f:
+                    json.dump({"ok": True, "items": [{"id": 3, "parent_event_id": 777, "class_letter": "B", "name": "T B",
+                                                      "challonge_id": 555, "challonge_url": "https://challonge.com/x"}]}, f)
+                asked = []
+                def fake(cid, token, full=False):
+                    asked.append(full)
+                    if callable(parsed_by_full):
+                        return parsed_by_full(cid, token, full)
+                    return json.loads(json.dumps(parsed_by_full[full]))
+                out = io.StringIO()
+                with mock.patch.object(region, "load_region_classifier", lambda r: None), \
+                        mock.patch.object(region, "class_support", lambda clf: CLS), \
+                        mock.patch.object(cc, "challonge_token", token or (lambda cid, sec: "t")), \
+                        mock.patch.object(cc, "fetch_challonge", fake), \
+                        mock.patch.dict(os.environ, {"CHALLONGE_CLIENT_ID": "i", "CHALLONGE_CLIENT_SECRET": "s"}), \
+                        contextlib.redirect_stdout(out):
+                    cc.main(["fetch", "--region", "Japan", "--waitlist-file", "waitlist.json", "--done-out", "done.txt",
+                             "--now", str(end + hours_after_end * 3600)])
+                done = open("done.txt").read().split()
+                src = os.path.join(parent, "class_phases", "B_virtual", "challonge.json")
+                return asked, done, out.getvalue(), (json.load(open(src)) if os.path.exists(src) else None)
+            finally:
+                os.chdir(old)
+
+    @staticmethod
+    def underway(sets):
+        """4 players (start.gg users 1001..1004), single elimination, state underway."""
+        parts = [{"challonge_id": i, "name": f"p{i}", "misc": f"startgg:{1000 + i}", "user_id": 1000 + i, "nocount": False,
+                  "final_rank": None, "seed": i, "active": True} for i in range(1, 5)]
+        ms = [{"challonge_id": 100 + k, "round": r, "scores": "2-0", "winner_user_id": 1000 + w, "loser_user_id": 1000 + l,
+               "winner_score": 2, "loser_score": 0, "dq": False, "winner_pid": w, "loser_pid": l, "involves_nocount": False}
+              for k, (r, w, l) in enumerate(sets)]
+        return {"id": 555, "url": "u", "name": "n", "state": "underway", "tournament_type": "single elimination",
+                "participants": parts, "matches": ms, "n_incomplete": 3 - len(ms), "nocount_uids": []}
+
+    def test_unfinished_bracket_waits_until_the_main_event_is_hours_old(self):
+        light = {"id": 555, "state": "underway", "participants": [], "matches": [], "n_incomplete": 0}
+        asked, done, out, src = self.run_fetch({False: light}, 3)
+        self.assertEqual((asked, done, src), ([False], [], None))
+        self.assertIn("wait #3", out)
+
+    def test_unfinished_bracket_is_closed_as_it_stands(self):
+        # the final was never reported: both semifinal losers are 3rd, the finalists get no placement, the sets are kept
+        asked, done, out, src = self.run_fetch({True: self.underway([(1, 1, 4), (1, 2, 3)])}, 7)
+        self.assertEqual((asked, done), ([True], ["3"]))
+        self.assertTrue(src["closed_unfinished"])
+        self.assertEqual({p["user_id"]: p["final_rank"] for p in src["participants"]}, {1001: None, 1002: None, 1003: 3, 1004: 3})
+        self.assertEqual(len(src["matches"]), 2)
+        self.assertIn("taken as it stands", out)
+
+    def test_bracket_never_played_is_dropped_when_closed(self):
+        asked, done, out, src = self.run_fetch({True: self.underway([])}, 7)
+        self.assertEqual((asked, done, src), ([True], ["3"], None))
+        self.assertIn("EXCLUDE #3", out)
+
+    def test_bracket_that_could_not_be_closed_is_retried_then_dropped_without_asking(self):
+        import requests
+        def refused(cid, token, full=False):
+            raise requests.HTTPError("429", response=mock.Mock(status_code=429, headers={}))
+        # closing read refused (HTTP 429): stays on the list; tried again once a day while under DROP_AFTER_HOURS
+        for hours, expect in ((6, [True]), (8.9, [True]), (9, []), (27, []), (30, [True]), (33, []), (54, [True]), (71, [])):
+            asked, done, out, src = self.run_fetch(refused, hours)
+            self.assertEqual((asked, done, src), (expect, [], None), hours)
+            if not expect:
+                self.assertIn("tried once every 24 h", out)
+        # from DROP_AFTER_HOURS on: off the list, nothing asked (no token either), nothing ingested
+        token = mock.Mock(side_effect=AssertionError("the token must not be requested"))
+        asked, done, out, src = self.run_fetch(refused, 72, token=token)
+        self.assertEqual((asked, done, src), ([], ["3"], None))
+        self.assertIn("EXCLUDE #3", out)
+        self.assertIn("without asking", out)
 
 
 if __name__ == "__main__":

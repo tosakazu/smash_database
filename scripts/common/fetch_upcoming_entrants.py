@@ -6,18 +6,23 @@ Output: --out (in spsp, site/data/upcoming_entrants.json). Moved from spsp/downl
   "generated_at": <ts>,
   "events": {
     "<event_id>": {
-      "tournament_id", "tournament_name", "event_name", "start_at",
+      "tournament_id", "tournament_name", "event_name", "start_at", "end_at",
       "num_entrants", "is_online", "is_weekend",
       "entrants": [{"uid": <user.id|null>, "tag": <gamerTag>, "seed": <seedNum>, "pg": <phaseGroup id>}, ...],
-      "bracket": {"phase_id", "phase", "pools": {"<phaseGroup id>": {"ident", "url"}}}
+      "bracket": {"phase_id", "phase", "pools": {"<phaseGroup id>": {"ident", "url", "wave", "start_at"}}, "advance": <n>}
     }
   },
   "by_uid": {"<uid>": [<event_id>, ...]}
 }
 
+end_at (2026-11-21) = the tournament's scheduled end. An event stays in the file until the tournament ends (keep_until):
+the site shows pools and entrants' characters while it is running, including day 2 of a two-day tournament.
+
 seed / pg / bracket are only present when the first phase's bracket and seeding are both published on start.gg
 (event.publishing.bracket / .seeding, true or per phase) and the phase has seeds. Unpublished phases are not returned by the
 API at all. "First phase" = the lowest phaseOrder that is not an exhibition (the pools players start in).
+bracket.advance (2026-11-16) = how many players go on from the first phase to the next one; absent when there is no next phase
+or the number is not known (see advance_count).
 Usage: fetch_upcoming_entrants.py [--upcoming PATH] [--out PATH] [--max-events N] [--within-hours H]
 --within-hours H (the 15-minute quick run of download-japan, 2026-11-04): only events starting within the next H hours
 (or started within 24h) are fetched again; every other event is carried over from --prev unchanged.
@@ -52,7 +57,7 @@ ENTRANTS_QUERY = '''
 query($eid: ID!, $page: Int!, $perPage: Int!) {
   event(id: $eid) {
     publishing
-    phases { id name phaseOrder isExhibition }
+    phases { id name phaseOrder isExhibition numSeeds }
     entrants(query: {perPage: $perPage, page: $page}) {
       pageInfo { totalPages }
       nodes { name participants { player { gamerTag } user { id } } }
@@ -66,7 +71,7 @@ query($pid: ID!, $page: Int!) {
   phase(id: $pid) {
     phaseGroups(query: {page: $page, perPage: 64}) {
       pageInfo { totalPages }
-      nodes { id displayIdentifier bracketUrl }
+      nodes { id displayIdentifier bracketUrl startAt wave { identifier startAt } progressionsOut { id } }
     }
   }
 }'''
@@ -164,9 +169,42 @@ def _paged(token, query, variables, path):
         time.sleep(DELAY)
 
 
+def advance_count(phases, first, groups):
+    """How many players go on from the first phase to the next main phase, or None.
+
+    The next non-exhibition phase's numSeeds when start.gg already has it (> 0). Before the event starts it is usually 0
+    (篝火#16 "TOP 256": 0), so otherwise the first phase's progressions out are counted (64 pools x 4 = 256). Progressions
+    do not say where they lead, so when the event also has an exhibition phase (a lower-class bracket that pool losers may
+    feed) the count is not trusted and None is returned."""
+    order = lambda p: p.get('phaseOrder') if p.get('phaseOrder') is not None else 10 ** 6
+    later = [p for p in (phases or []) if p and p.get('id') not in (None, first.get('id')) and order(p) > order(first)]
+    main = sorted((p for p in later if not p.get('isExhibition')), key=order)
+    if not main:
+        return None
+    if (main[0].get('numSeeds') or 0) > 0:
+        return int(main[0]['numSeeds'])
+    if any(p.get('isExhibition') for p in later):
+        return None
+    n = sum(len(g.get('progressionsOut') or []) for g in groups if g)
+    return n or None
+
+
+def pool_entry(g):
+    """One pool of bracket.pools. "wave" (the wave's identifier) only when the pool belongs to a wave;
+    "start_at" = the wave's start time, else the pool's own, only when set."""
+    out = {'ident': g.get('displayIdentifier'), 'url': g.get('bracketUrl')}
+    wave = g.get('wave') or {}
+    if wave.get('identifier'):
+        out['wave'] = str(wave['identifier'])
+    start = wave.get('startAt') or g.get('startAt')
+    if start:
+        out['start_at'] = start
+    return out
+
+
 def fetch_event_bracket(token, meta, entrants):
     """If the first phase's bracket and seeding are published and it has seeds: add seed / pg to entrants (in place)
-    and return {"phase_id", "phase", "pools": {pg id: {"ident", "url"}}}. Otherwise None (entrants unchanged)."""
+    and return {"phase_id", "phase", "pools": {pg id: {"ident", "url"}}, "advance" (when known)}. Otherwise None (entrants unchanged)."""
     pub = meta.get('publishing') or {}
     ph = first_phase(meta.get('phases'))
     if not ph or not _published(pub.get('bracket'), ph['id']) or not _published(pub.get('seeding'), ph['id']):
@@ -200,8 +238,23 @@ def fetch_event_bracket(token, meta, entrants):
         n += 1
     if not n:
         return None
-    return {'phase_id': ph['id'], 'phase': ph.get('name'),
-            'pools': {str(g['id']): {'ident': g.get('displayIdentifier'), 'url': g.get('bracketUrl')} for g in groups if g and g.get('id')}}
+    out = {'phase_id': ph['id'], 'phase': ph.get('name'),
+           'pools': {str(g['id']): pool_entry(g) for g in groups if g and g.get('id')}}
+    adv = advance_count(meta.get('phases'), ph, groups)
+    if adv:
+        out['advance'] = adv
+    return out
+
+
+REFETCH_AFTER_START_SEC = 86400     # entrants are re-fetched until this long after the start
+KEEP_MAX_AFTER_START_SEC = 4 * 86400  # a far-off end_at (organiser left the default) does not keep an event forever
+
+
+def keep_until(start, end):
+    """Until when an event stays in the file: the tournament's end, at least 24h after the start (same-day events,
+    events without an end), at most KEEP_MAX_AFTER_START_SEC after it."""
+    floor = start + REFETCH_AFTER_START_SEC
+    return min(max(floor, end or 0), start + KEEP_MAX_AFTER_START_SEC)
 
 
 def main():
@@ -223,6 +276,7 @@ def main():
     now = time.time()
     events = {}
     by_uid = {}
+    end_of = {}   # event id (str) -> tournament end, for records carried over from a file written before end_at existed
     n_done = 0
     n_skip = 0
     for t in up.get('tournaments', []):
@@ -232,8 +286,12 @@ def main():
             if WAITLIST_PATTERN.search(ev.get('event_name') or ''):
                 continue
             start = ev.get('start_at') or t.get('start_at')
-            # Keep events up to 24h after start (for same-day / in-progress simulation)
-            if start and start + 86400 < now:
+            end = t.get('end_at')
+            if end:
+                end_of[str(ev.get('event_id'))] = end
+            # Keep events until the tournament ends, at least 24h after start (keep_until). Entrants are only
+            # re-fetched during the first 24h; after that the previous record is carried over below
+            if start and start + REFETCH_AFTER_START_SEC < now:
                 continue
             if args.within_hours and start and start > now + args.within_hours * 3600:
                 continue   # carried over from --prev below
@@ -263,6 +321,7 @@ def main():
                 'tournament_name': t.get('tournament_name'),
                 'event_name': ev.get('event_name'),
                 'start_at': start,
+                'end_at': end,
                 'num_entrants': ev.get('num_entrants'),
                 'is_online': t.get('is_online'),
                 'is_weekend': is_weekend_jst(start) if start else None,
@@ -281,7 +340,7 @@ def main():
               file=sys.stderr)
         sys.exit(1)
 
-    # Carry over tournaments from the previous file that should still be kept (within 24h after start)
+    # Carry over tournaments from the previous file that should still be kept (until the tournament ends, keep_until)
     # (upcoming.json does not include tournaments that already started, so same-day events are preserved here)
     try:
         if not args.prev:
@@ -290,7 +349,9 @@ def main():
             prev = json.load(f)
         for eid, ev in (prev.get('events') or {}).items():
             st = ev.get('start_at')
-            if eid not in events and st and st + 86400 > now:
+            if ev.get('end_at') is None and end_of.get(eid):
+                ev['end_at'] = end_of[eid]
+            if eid not in events and st and keep_until(st, ev.get('end_at')) > now:
                 events[eid] = ev
     except (OSError, ValueError):
         pass
