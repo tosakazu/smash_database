@@ -1,0 +1,685 @@
+#!/usr/bin/env python3
+"""Tournaments run on Hivee (https://hivee.jp) → the same event files as start.gg events.
+
+Hivee lists, for a partner key, the public Ultimate events whose organiser left "provide the results to SPSP" on
+(GET /api/v1/events; docs: https://hivee.jp/api/v1/docs.md). A Hivee event holds programs (a pool stage, a final bracket,
+a B bracket, ...). This script turns the provided programs into
+
+  a main event    data/startgg/<Region>/events/YYYY/MM/DD/<event>/<program>/{attr,standings,seeds,matches}.json
+                  one per final bracket. Programs that feed it (pools) become earlier phases of the same event, and the
+                  standings are Hivee's combined ones. The organiser does not provide a rating battle (matchmaking), so its
+                  sets are not here; its players are still in the combined standings
+  a class bracket <main event>/class_phases/<letter>_virtual/, the shape challonge_classes.py writes. Either the lower
+                  bracket of a main event above, or a bracket whose entrants were taken from a start.gg event
+                  (startgg_event_slug), which goes under that start.gg event
+
+Players are tied to start.gg by the id they linked on Hivee through start.gg's OAuth (startgg_user_id). Everyone else is
+written the way an entrant without a start.gg account is (user_id null) and without a name: this repository is public and
+keeps its history, so names of people who did not link an account stay on Hivee. An event with fewer than MIN_LINKED linked
+players in its standings is left out (the ranking build could not use it).
+
+Ids: Hivee ids are uuids, the files need integers. hivee.jsonl (next to tournaments.jsonl) gives every ingested program an
+id once and for all, counting up from ID_BASE (far above start.gg's, small enough for the id shards and the virtual class
+ids). An id is never reused, also after the organiser withdrew the event.
+
+Every run re-reads the events of the last --days days and writes only what changed, so corrections made on Hivee are picked
+up and a run with no news touches no file. Events that started before FIRST_DAY are never taken, whatever --days says: the
+results from before the ingestion began stay out. What is no longer provided within that window (switched off, made private,
+deleted, cancelled) is removed again.
+
+  HIVEE_PARTNER_KEY=... STARTGG_TOKEN=... python -m scripts.common.hivee_events --region Japan [--days 14] [--dry-run]
+
+Without HIVEE_PARTNER_KEY the script does nothing. STARTGG_TOKEN is used to look up players who are not in users.jsonl yet
+and the start.gg event behind startgg_event_slug. Run from the repository root.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from scripts.common import _cli, clock, jsonl_table, tournament_images, utils  # noqa: E402
+from scripts.common.challonge_classes import (  # noqa: E402
+    CLASS_MATCHES_FILE, event_paths, main_event_uids, startgg_class_progress, virtual_attr)
+from scripts.common.queries import get_event_id_by_slug_query, get_user_with_player_query  # noqa: E402
+from scripts.common.redownload_matches_v2 import build_matches_v2  # noqa: E402
+
+API_URL = "https://hivee.jp/api/v1"
+CONTENT = "smash_sp"              # the content the partner key is for
+SOURCE = "hivee"
+SOURCE_FILE = "hivee.json"        # in a class directory: which Hivee program it came from (as challonge.json)
+REGISTRY_FILE = "hivee.jsonl"
+ID_BASE = 100_000_000
+# Only events from this day on (JST), the day the ingestion begins. Past results are not added afterwards
+FIRST_DAY = dt.datetime(2026, 12, 9, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+MIN_LINKED = 2                    # the ranking build skips events with fewer players
+TIMEOUT = 60
+MAX_TRIES = 4
+PAGE = 100
+# Hivee is a service for Japan: an event whose country could not be told from its venue is in Japan
+DEFAULT_COUNTRY = "JP"
+
+BRACKET_TYPE = {"single_elim": "SINGLE_ELIMINATION", "double_elim": "DOUBLE_ELIMINATION",
+                "round_robin": "ROUND_ROBIN", "swiss": "SWISS"}
+_BRACKET_ORDER = {"main": 0, "winners": 0, "losers": 1, "third_place": 2, "grand_final": 3}
+# "Bトーナメント" / "Bトナメ" / "トーナメントB": how organisers name a lower bracket on Hivee (the region module knows "Bクラス")
+_LETTER_RE = re.compile(r"(?<![A-Za-z])([B-J])\s*(?:トーナメント|トナメ|ブラケット|tournament|bracket)"
+                        r"|(?:トーナメント|トナメ|ブラケット|tournament|bracket)\s*([B-J])(?![A-Za-z])", re.IGNORECASE)
+_FULLWIDTH = str.maketrans("ＢＣＤＥＦＧＨＩＪ", "BCDEFGHIJ")
+
+
+# ── pure parts (tested without the network) ──
+
+@dataclass
+class Unit:
+    """One event to write: a main event, or a class bracket under a main event / a start.gg event."""
+    program: dict
+    phases: list[dict]                       # provided programs in playing order, ending with `program`
+    letter: str | None = None                # class letter; None = a main event
+    parent_program_id: str | None = None     # class: the main event of the same Hivee event
+    startgg_slug: str | None = None          # class: the start.gg event its entrants came from
+
+
+@dataclass
+class Plan:
+    units: list[Unit] = field(default_factory=list)
+    skipped: list[tuple[dict, str]] = field(default_factory=list)
+
+
+def title_letter(title: str | None, class_letter_fn) -> str | None:
+    """Class letter in a program title, or None."""
+    t = (title or "").translate(_FULLWIDTH)
+    letter = class_letter_fn(t)
+    if letter:
+        return letter
+    m = _LETTER_RE.search(t)
+    return (m.group(1) or m.group(2)).upper() if m else None
+
+
+def plan_units(programs: list[dict], provided: set[str], standings: dict[str, dict], class_letters, class_letter_fn) -> Plan:
+    """Which provided programs become which events. programs: GET /events/{id} programs; standings: by program id."""
+    plan = Plan()
+    by_id = {p["id"]: p for p in programs}
+    provided = {pid for pid in provided if pid in standings and by_id.get(pid, {}).get("format") in BRACKET_TYPE}
+    # a program whose result is already part of a later one's combined standings is a phase of that one
+    absorbed = {ph["program_id"] for pid in provided if standings[pid].get("combined")
+                for ph in standings[pid]["phases"] if ph["program_id"] != pid}
+
+    def phases_of(p):
+        ids = [ph["program_id"] for ph in standings[p["id"]]["phases"]] if standings[p["id"]].get("combined") else [p["id"]]
+        return [by_id[i] for i in ids if i in provided]
+
+    mains, lowers = [], []
+    for p in programs:
+        if p["id"] not in provided or p["id"] in absorbed:
+            continue
+        letter = title_letter(p.get("title"), class_letter_fn)
+        if p.get("startgg_event_slug"):
+            if letter:
+                plan.units.append(Unit(p, [p], letter, startgg_slug=p["startgg_event_slug"]))
+            else:
+                plan.skipped.append((p, "entrants from start.gg but no class letter in the title"))
+        elif (p.get("feeder") and p["feeder"]["rank_from"] > 1) or letter:
+            lowers.append((p, letter))
+        else:
+            mains.append(Unit(p, phases_of(p)))
+    # a class goes after the main event it belongs to
+    plan.units = mains + plan.units
+
+    taken: set[tuple[str, str]] = set()
+    lowers.sort(key=lambda x: (x[1] is None, (x[0].get("feeder") or {}).get("rank_from") or 0))
+    for p, letter in lowers:
+        feeder = (p.get("feeder") or {}).get("program_id")
+        if feeder:
+            # drawn from the stage the main bracket was drawn from, or (named as a class) from the main bracket itself.
+            # Anything else fed by a lower rank, such as a separate third-place match, is not a class
+            parents = [u for u in mains if (u.program.get("feeder") or {}).get("program_id") == feeder
+                       or (letter and u.program["id"] == feeder)]
+        else:
+            parents = mains
+        if len(parents) != 1:
+            plan.skipped.append((p, "a lower bracket without one main bracket to go under"))
+            continue
+        parent = parents[0].program["id"]
+        if letter is None:
+            letter = next((c for c in class_letters if (parent, c) not in taken), None)
+        if letter not in class_letters or (parent, letter) in taken:
+            plan.skipped.append((p, f"class letter {letter!r} is not available"))
+            continue
+        taken.add((parent, letter))
+        plan.units.append(Unit(p, [p], letter, parent_program_id=parent))
+    return plan
+
+
+def to_unix(value: str | None) -> int | None:
+    return int(dt.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()) if value else None
+
+
+def round_info(match: dict, last: dict[str, int]) -> tuple[int, str]:
+    """(round, fullRoundText) the way start.gg numbers and names them. last: the highest round of each bracket side.
+    start.gg: winners 1.., the grand final and its reset one above the winners final, losers negative with the losers final
+    the largest; single elimination 1.., the third-place match one above the final."""
+    side, r = match["bracket"], match["round"]
+
+    def named(prefix):
+        tail = {0: "Final", 1: "Semi-Final", 2: "Quarter-Final"}.get(last[side] - r)
+        return f"{prefix}{tail}" if tail else f"{prefix}Round {r}"
+
+    if side == "winners":
+        return r, named("Winners ")
+    if side == "losers":
+        return -r, named("Losers ")
+    if side == "grand_final":
+        return last.get("winners", 0) + 1, "Grand Final" if r == 1 else "Grand Final Reset"
+    if side == "third_place":
+        return last.get("main", 0) + 1, "3rd Place Tiebreak"
+    return r, named("")
+
+
+def set_nodes(unit: Unit, id_base: int, matches: list[dict], entrants: list[dict], links: dict[str, int],
+              phase_name: str | None = None) -> list[tuple[dict, dict, dict]]:
+    """Finished sets in the shape of start.gg set nodes, for build_matches_v2. id_base: the event id of the unit.
+    Set ids are positions in the bracket, so they stay the same when an event is read again."""
+    out, n = [], 0
+    for order, program in enumerate(unit.phases, 1):
+        pid = program["id"]
+        ms = sorted((m for m in matches if m["program_id"] == pid),
+                    key=lambda m: (m["pool"], _BRACKET_ORDER.get(m["bracket"], 9), m["round"], m["match_number"]))
+        last: dict[str, int] = {}
+        for m in ms:
+            last[m["bracket"]] = max(last.get(m["bracket"], 0), m["round"])
+        elimination = program["format"] in ("single_elim", "double_elim")
+        phase = {"id": id_base * 100 + order, "name": phase_name or program["title"], "phaseOrder": order,
+                 "numSeeds": sum(1 for e in entrants if any(q["program_id"] == pid for q in e["programs"])),
+                 "bracketType": BRACKET_TYPE[program["format"]]}
+        for m in ms:
+            n += 1
+            ids = [s["participant_id"] for s in m["slots"]]
+            if m["state"] != "completed" or None in ids or m["winner_id"] not in ids or m["dq"]["both"]:
+                continue      # not played, a bye, a draw or a double DQ: nobody won
+            if elimination:
+                round_n, text = round_info(m, last)
+            else:
+                round_n, text = m["round"], f"Round {m['round']}"
+            dq = m["dq"]["participant_id"]
+            slots = []
+            for s in m["slots"]:
+                p = s["participant_id"]
+                score = s["score"] if dq is None else (-1 if p == dq else 0)      # start.gg marks a DQ by score -1
+                slots.append({"entrant": {"id": p, "participants": [{"user": {"id": links[p]}}] if p in links else []},
+                              "standing": {"stats": {"score": {"value": score}}}})
+            node = {"id": id_base * 10000 + n, "round": round_n, "fullRoundText": text, "winnerId": m["winner_id"],
+                    "state": 3, "startedAt": to_unix(m["started_at"]), "completedAt": to_unix(m["ended_at"]), "slots": slots}
+            out.append((node, phase, {"id": phase["id"] * 1000 + m["pool"], "displayIdentifier": str(m["pool"])}))
+    return out
+
+
+def placed_rows(standings: dict) -> list[dict]:
+    """Standings rows with a placement (Hivee gives none to a disqualified entrant)."""
+    return [r for r in standings["rows"] if r["placement"] is not None]
+
+
+def standings_from(rows: list[dict], links: dict[str, int]) -> list[dict]:
+    out = [{"placement": r["placement"], "user_id": links.get(r["participant_id"])} for r in rows]
+    return sorted(out, key=lambda r: (r["placement"], r["user_id"] is None, r["user_id"] or 0))
+
+
+def seeds_from(unit: Unit, entrants: list[dict], links: dict[str, int]) -> list[dict]:
+    """Seeds of the first phase that has any."""
+    for program in unit.phases:
+        rows = [{"seed_num": q["seed"], "user_id": links.get(e["id"])} for e in entrants for q in e["programs"]
+                if q["program_id"] == program["id"] and q["seed"] is not None]
+        if rows:
+            return sorted(rows, key=lambda r: (r["seed_num"], r["user_id"] is None, r["user_id"] or 0))
+    return []
+
+
+def main_attr(event: dict, unit: Unit, event_id: int, region: str, num_entrants: int) -> dict:
+    """attr.json of a main event. The venue is kept to its name and prefecture (no street address)."""
+    start = to_unix(event["starts_at"])
+    return {
+        "event_id": event_id,
+        "tournament_name": one_line(event["title"]),
+        "event_name": one_line(unit.program["title"]),
+        "region": region,
+        "place": {"country_code": (event.get("country") or DEFAULT_COUNTRY).upper(), "city": event.get("prefecture_name"),
+                  "lat": None, "lng": None, "venue_name": one_line(event.get("venue")) or None, "timezone": "Asia/Tokyo", "postal_code": None,
+                  "venue_address": None, "maps_place_id": None},
+        "num_entrants": num_entrants,
+        "offline": True,
+        "url": event["url"],                 # absolute (start.gg events have the path on www.start.gg)
+        "status": "completed",
+        "timestamp": start,
+        "end_timestamp": max(start, to_unix(event.get("ends_at")) or start),
+        "source": SOURCE,
+        # the organiser's own "open / restricted"; derive.py turns true into names.restricted_ename
+        "restricted": {"restricted": True, "open": False}.get(event.get("eligibility")),
+        "version": utils.JSON_VERSION,
+    }
+
+
+def one_line(text: str | None) -> str:
+    """Titles are free text typed by organisers: no control characters or line breaks (files, and the Actions log)."""
+    return re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f]", " ", text or "")).strip()
+
+
+def safe_name(text: str | None) -> str:
+    """One path component from a title, valid on every filesystem and never '.', '..' or empty."""
+    name = re.sub(r'[/\\:*?"<>|]', "-", one_line(text)).replace(" ", "_")
+    while len(name.encode("utf-8")) > 180:
+        name = name[:-1]
+    return re.sub(r"^\.|\.$", "_", name) or "_"
+
+
+# ── I/O ──
+
+class HiveeApi:
+    def __init__(self, url: str, key: str):
+        self.url = url.rstrip("/")
+        self.headers = {"Authorization": f"Bearer {key}", "Accept": "application/json",
+                        "User-Agent": "spsp-ranking (https://spsp.games)"}
+
+    def get(self, path: str, **params) -> dict:
+        for attempt in range(1, MAX_TRIES + 1):
+            try:
+                # the key must not follow a redirect to somewhere else
+                r = requests.get(self.url + path, params=params, headers=self.headers, timeout=TIMEOUT, allow_redirects=False)
+            except (requests.ConnectionError, requests.Timeout):
+                if attempt == MAX_TRIES:
+                    raise
+                time.sleep(5 * attempt)
+                continue
+            if (r.status_code == 429 or r.status_code >= 500) and attempt < MAX_TRIES:
+                wait = r.headers.get("Retry-After", "")
+                time.sleep(min(int(wait), 120) + 1 if wait.isdigit() else 5 * attempt)
+                continue
+            r.raise_for_status()
+            if r.status_code != 200:
+                raise requests.HTTPError(f"unexpected status {r.status_code}", response=r)
+            return r.json()
+        raise AssertionError("unreachable")
+
+    def events(self, starts_after: str) -> list[dict]:
+        out, cursor = {}, None
+        while True:
+            page = self.get("/events", limit=PAGE, starts_after=starts_after, **({"cursor": cursor} if cursor else {}))
+            if page.get("content") != CONTENT:       # a key for something else: its list says nothing about our events
+                raise RuntimeError("the partner key is not for " + CONTENT)
+            out.update({e["id"]: e for e in page["data"]})       # a page can repeat an event added meanwhile
+            cursor = page.get("next_cursor")
+            if not cursor:
+                return sorted(out.values(), key=lambda e: (e["starts_at"] or "", e["id"]))
+
+
+class Store:
+    """The region's index files and event directories. Nothing is written with dry_run."""
+
+    def __init__(self, region: str, dry_run: bool = False):
+        self.region = region
+        self.dry_run = dry_run
+        self.dir = Path("data/startgg") / region.replace(" ", "_")
+        self.registry_path = self.dir / REGISTRY_FILE
+        self.tournaments_path = str(self.dir / "tournaments.jsonl")
+        self.users_path = str(self.dir / "users.jsonl")
+        self.images_path = str(self.dir / tournament_images.FILE_NAME)
+        self.registry: dict[str, dict] = {}
+        if self.registry_path.exists():
+            self.registry = {r["hivee_program_id"]: r for r in utils.read_jsonl(str(self.registry_path))}
+        self.tournaments = utils.read_tournaments_jsonl(self.tournaments_path)
+        self.images = tournament_images.load(self.images_path)
+        self._users: dict | None = None
+        self._dirty: set[str] = set()
+        self.changed = 0
+
+    # ids
+    def row(self, event: dict, program: dict, main: bool) -> dict:
+        """The registry row of a program, created on first use. Only a main event needs an id of its own."""
+        row = self.registry.get(program["id"])
+        if row is None:
+            row = {"hivee_program_id": program["id"], "hivee_event_id": event["id"], "tournament_id": None, "event_id": None,
+                   "starts_at": event["starts_at"], "path": None}
+            self.registry[program["id"]] = row
+            self._dirty.add("registry")
+        if main and row["event_id"] is None:
+            row["event_id"] = max([ID_BASE, *(r["event_id"] for r in self.registry.values() if r["event_id"])]) + 1
+            same = [r["tournament_id"] for r in self.registry.values()
+                    if r["hivee_event_id"] == event["id"] and r["tournament_id"]]
+            row["tournament_id"] = same[0] if same else \
+                max([ID_BASE, *(r["tournament_id"] for r in self.registry.values() if r["tournament_id"])]) + 1
+            self._dirty.add("registry")
+        return row
+
+    def place(self, row: dict, event: dict, path: str | None) -> None:
+        if row["path"] != path or row["starts_at"] != event["starts_at"]:
+            row.update(path=path, starts_at=event["starts_at"])
+            self._dirty.add("registry")
+
+    # paths
+    def event_dir(self, row: dict, event: dict, program: dict) -> str:
+        """The directory of a main event. A name another tournament of that day already uses gets the id appended."""
+        year, month, day = utils.get_date_parts(to_unix(event["starts_at"]))
+        base = (self.dir / "events" / year / month / day).as_posix()
+        others = {}
+        for t in self.tournaments.values():
+            for e in t.get("events") or []:
+                others[e["path"].casefold()] = (t["tournament_id"], e["event_id"])
+        parents = {p.rsplit("/", 1)[0]: tid for p, (tid, _) in others.items()}
+        tdir = f"{base}/{safe_name(event['title'])}"
+        if parents.get(tdir.casefold(), row["tournament_id"]) != row["tournament_id"]:
+            tdir += f"_{row['tournament_id']}"
+        path = f"{tdir}/{safe_name(program['title'])}"
+        if others.get(path.casefold(), (None, row["event_id"]))[1] != row["event_id"]:
+            path += f"_{row['event_id']}"
+        return path
+
+    # files
+    def put(self, path: Path, text: str) -> None:
+        if path.exists() and path.read_text(encoding="utf-8") == text:
+            return
+        self.changed += 1
+        if self.dry_run:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    def remove_dir(self, path: str) -> None:
+        """Remove an event directory, and the directories above it that became empty."""
+        p = Path(path)
+        root = (self.dir / "events").resolve()
+        if not p.resolve().is_relative_to(root) or p.resolve() == root:
+            raise ValueError(f"not an event directory: {path}")
+        if not p.exists():
+            return
+        self.changed += 1
+        if self.dry_run:
+            return
+        shutil.rmtree(p)
+        up = p.parent
+        while up.resolve() != root and not any(up.iterdir()):
+            up.rmdir()
+            up = up.parent
+
+    # indexes
+    def index_event(self, row: dict, event: dict, program: dict, path: str) -> None:
+        tid = row["tournament_id"]
+        t = self.tournaments.get(tid) or {"tournament_id": tid, "name": "", "events": []}
+        events = [e for e in t["events"] if e["event_id"] != row["event_id"]]
+        events.append({"event_id": row["event_id"], "event_name": one_line(program["title"]), "path": path})
+        new = {"tournament_id": tid, "name": one_line(event["title"]), "events": sorted(events, key=lambda e: e["event_id"])}
+        if new != self.tournaments.get(tid):
+            self.tournaments[tid] = new
+            self._dirty.add("tournaments")
+        # a tournament without an image record would be asked for at start.gg on every run (backfill_tournament_images)
+        icon = event["community"].get("icon_url") or event.get("cover_image_url")
+        if tournament_images.update(self.images, tid, [{"url": icon}] if icon else []):
+            self._dirty.add("images")
+
+    def unindex_event(self, row: dict) -> None:
+        tid = row["tournament_id"]
+        t = self.tournaments.get(tid)
+        if not t:
+            return
+        t["events"] = [e for e in t["events"] if e["event_id"] != row["event_id"]]
+        if not t["events"]:
+            del self.tournaments[tid]
+            if self.images.pop(tid, None) is not None:
+                self._dirty.add("images")
+        self._dirty.add("tournaments")
+
+    def withdraw(self, row: dict) -> None:
+        if row["path"]:
+            self.remove_dir(row["path"])
+        if row["event_id"]:
+            self.unindex_event(row)
+        row["path"] = None
+        self._dirty.add("registry")
+
+    def save(self) -> None:
+        if self.dry_run:
+            return
+        if "tournaments" in self._dirty:
+            utils.write_jsonl(list(self.tournaments.values()), self.tournaments_path, with_version=True)
+        if "images" in self._dirty:
+            tournament_images.save(self.images, self.images_path)
+        if "registry" in self._dirty:
+            utils.write_jsonl(list(self.registry.values()), str(self.registry_path), with_version=False)
+        self._dirty.clear()
+
+    # players
+    def known_users(self, uids: set[int], lookup) -> set[int]:
+        """The ids of `uids` that are in users.jsonl, after adding the ones start.gg knows (lookup: uid → user node or None)."""
+        if self._users is None:
+            self._users = utils.read_users_jsonl(self.users_path) if jsonl_table.exists(self.users_path) else {}
+        from scripts.common.download import extend_user_info
+        for uid in sorted(uids - self._users.keys()):
+            user = lookup(uid)
+            if not user or not user.get("player"):
+                continue        # the account is gone: the player counts as not linked
+            if self.dry_run:
+                self._users[uid] = {}
+            else:
+                extend_user_info([user], [user["player"]], self._users, self.users_path)
+        return uids & self._users.keys()
+
+
+def _pretty(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, indent=2)
+
+
+def _compact(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False)
+
+
+class StartggLookup:
+    """The two things asked at start.gg. Needs STARTGG_TOKEN only when something has to be asked."""
+
+    def __init__(self, args):
+        self.args = args
+        self.ready = False
+        self._slugs: dict[str, int | None] = {}
+
+    def _ask(self, query: str, variables: dict, key: str):
+        if not self.ready:
+            if not self.args.token:
+                raise utils.FetchError("STARTGG_TOKEN is not set")
+            _cli.setup_api(self.args)
+            self.ready = True
+        data = (utils.fetch_data_with_retries(query, variables) or {}).get("data")
+        if data is None:
+            raise utils.FetchError(f"no data in the start.gg response for {key}")
+        return data.get(key)
+
+    def user(self, uid: int) -> dict | None:
+        return self._ask(get_user_with_player_query(), {"userId": uid}, "user")
+
+    def event_id(self, slug: str) -> int | None:
+        if slug not in self._slugs:
+            self._slugs[slug] = (self._ask(get_event_id_by_slug_query(), {"slug": slug}, "event") or {}).get("id")
+        return self._slugs[slug]
+
+
+class Wait(Exception):
+    """Not ready in this run: keep what is there and try again next time."""
+
+
+class Skip(Exception):
+    """Not something to ingest (what was ingested before is removed)."""
+
+
+def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links) -> str:
+    rows = placed_rows(standings)
+    table = standings_from(rows, links)
+    if sum(1 for r in table if r["user_id"] is not None) < MIN_LINKED:
+        raise Skip(f"fewer than {MIN_LINKED} players linked to start.gg")
+    row = store.row(event, unit.program, main=True)
+    path = store.event_dir(row, event, unit.program)
+    if row["path"] and row["path"] != path:
+        store.remove_dir(row["path"])          # renamed or moved to another day
+    d = Path(path)
+    placements = {r["user_id"]: r["placement"] for r in table if r["user_id"] is not None}
+    sets = build_matches_v2(set_nodes(unit, row["event_id"], matches, entrants, links), placements)
+    store.put(d / "attr.json", _pretty(main_attr(event, unit, row["event_id"], store.region, len(rows))))
+    store.put(d / "standings.json", _pretty({"data": table, "version": utils.JSON_VERSION}))
+    store.put(d / "seeds.json", _pretty({"data": seeds_from(unit, entrants, links), "version": utils.JSON_VERSION}))
+    store.put(d / "matches.json", _compact(sets))
+    store.index_event(row, event, unit.program, path)
+    store.place(row, event, path)
+    return f"{path} ({len(placements)} of {len(rows)} players linked, {len(sets['data'])} sets)"
+
+
+def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links, startgg, cls) -> str:
+    if unit.startgg_slug:
+        eid = startgg.event_id(unit.startgg_slug)
+        parent = event_paths(store.dir).get(int(eid)) if eid else None
+        if not parent:
+            raise Wait(f"the start.gg event {unit.startgg_slug} is not downloaded yet")
+    else:
+        parent = (store.registry.get(unit.parent_program_id) or {}).get("path")
+        if not parent:
+            raise Skip("its main bracket is not ingested")
+    pdir = Path(parent)
+    if not (pdir / "attr.json").exists():
+        raise Wait(f"{parent} has no attr.json yet")
+    vdir = pdir / "class_phases" / f"{unit.letter}_virtual"
+    sgg_sets, sgg_groups = startgg_class_progress(pdir, unit.letter, cls.class_letter)
+    if sgg_sets or ((vdir / "attr.json").exists() and not (vdir / SOURCE_FILE).exists()):
+        raise Skip(f"{vdir.as_posix()} already comes from start.gg or Challonge")
+    if (vdir / SOURCE_FILE).exists():
+        owner = json.loads((vdir / SOURCE_FILE).read_text(encoding="utf-8")).get("hivee_program_id")
+        if owner != unit.program["id"] and (store.registry.get(owner) or {}).get("path") == vdir.as_posix():
+            raise Skip(f"{vdir.as_posix()} is another Hivee bracket")
+    # a class is drawn from its main event: a player who did not enter that one is left out (as in challonge_classes)
+    entered = main_event_uids(pdir)
+    strangers = {p for p, uid in links.items() if uid not in entered}
+    links = {p: uid for p, uid in links.items() if p not in strangers}
+    rows = [r for r in placed_rows(standings) if r["participant_id"] not in strangers]
+    table = [r for r in standings_from(rows, links) if r["user_id"] is not None]
+    if len(table) < MIN_LINKED:
+        raise Skip(f"fewer than {MIN_LINKED} players linked to start.gg")
+    parent_attr = json.loads((pdir / "attr.json").read_text(encoding="utf-8"))
+    attr = virtual_attr(parent_attr, unit.letter, cls.CLASS_LETTERS, cls.class_virtual_event_name, len(rows))
+    nodes = set_nodes(unit, -attr["event_id"], matches, entrants, links, phase_name=f"{unit.letter}クラス")
+    # learned as sets of the parent event by the ranking build, which needs both players
+    sets = [{**m, "source": SOURCE} for m in build_matches_v2(nodes, {})["data"]
+            if m["winner_id"] is not None and m["loser_id"] is not None]
+    row = store.row(event, unit.program, main=False)
+    if row["path"] and row["path"] != vdir.as_posix():
+        store.remove_dir(row["path"])
+    store.put(vdir / "attr.json", _pretty(attr))
+    store.put(vdir / "standings.json", _compact(table))
+    store.put(vdir / "matches.json", _compact([]))
+    store.put(vdir / CLASS_MATCHES_FILE, _compact({"data": sets, "replaces_phase_group_ids": sgg_groups}))
+    store.put(vdir / SOURCE_FILE, _pretty({"hivee_event_id": event["id"], "hivee_program_id": unit.program["id"],
+                                           "url": event["url"], "parent_event_id": parent_attr.get("event_id")}))
+    store.place(row, event, vdir.as_posix())
+    return f"{vdir.as_posix()} ({len(table)} of {len(rows)} players linked, {len(sets)} sets)"
+
+
+def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> set[str]:
+    """Write one listed Hivee event. Returns the program ids whose files stay."""
+    label = f"{one_line(listed['title'])} ({listed['url']})"
+    if listed["status"] != "published" or listed["venue_type"] == "online" or not listed["starts_at"]:
+        print(f"  skip {label}: {listed['status']}, {listed['venue_type']}")
+        return set()
+    region = utils.country_code2region((listed.get("country") or DEFAULT_COUNTRY).upper())
+    if region != store.region.replace("_", " "):
+        print(f"  skip {label}: held in {region}")
+        return set()
+    if listed["progress"] != "ended":
+        return set()
+    provided = {p["id"] for p in listed["programs"]}
+    event = api.get(f"/events/{listed['id']}")["data"]
+    entrants = api.get(f"/events/{listed['id']}/entrants")["data"]
+    matches = api.get(f"/events/{listed['id']}/matches")["data"]
+    standings = {p["id"]: api.get(f"/programs/{p['id']}/standings")["data"] for p in event["programs"]
+                 if p["id"] in provided and p["format"] in BRACKET_TYPE}
+    plan = plan_units(event["programs"], provided, standings, cls.CLASS_LETTERS, cls.class_letter)
+    for p, why in plan.skipped:
+        print(f"  skip {label} / {one_line(p['title'])}: {why}")
+    linked = {e["id"]: int(e["startgg_user_id"]) for e in entrants if e["startgg_user_id"] is not None}
+    known = store.known_users(set(linked.values()), startgg.user)
+    links = {p: uid for p, uid in linked.items() if uid in known}
+    teams = {q["program_id"] for e in entrants if e["is_team"] for q in e["programs"]}
+    keep: set[str] = set()
+    for unit in plan.units:
+        name = f"{label} / {one_line(unit.program['title'])}"
+        st = standings[unit.program["id"]]
+        try:
+            if any(p["id"] in teams for p in unit.phases):
+                raise Skip("a team bracket")
+            if unit.program["state"] != "ended" or not st["complete"]:
+                raise Wait("not finished")
+            if unit.letter is None:
+                done = write_main(store, event, unit, st, matches, entrants, links)
+            else:
+                done = write_class(store, event, unit, st, matches, entrants, links, startgg, cls)
+            keep.add(unit.program["id"])
+            print(f"  ok   {name}: {done}")
+        except Wait as e:
+            keep.add(unit.program["id"])
+            print(f"  wait {name}: {e}")
+        except Skip as e:
+            print(f"  skip {name}: {e}")
+    return keep
+
+
+def run(api: HiveeApi, store: Store, startgg, cls, days: int) -> int:
+    since = max(dt.datetime.fromtimestamp(clock.now_ts() - days * 86400, tz=dt.timezone.utc), FIRST_DAY.astimezone(dt.timezone.utc))
+    events = [e for e in api.events(since.strftime("%Y-%m-%dT%H:%M:%SZ")) if (to_unix(e["starts_at"]) or 0) >= since.timestamp()]
+    print(f"[hivee] {len(events)} events provided since {since:%Y-%m-%d %H:%M} UTC")
+    keep: set[str] = set()
+    warnings = 0
+    for listed in events:
+        try:
+            keep |= ingest_event(api, store, listed, startgg, cls)
+        except Exception as e:      # one event must not stop the others: keep what it had and retry next run
+            # never print the exception text: keep anything credential-related out of the (public) Actions log
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            if status == 404:       # withdrawn between the listing and now
+                continue
+            print(f"  WARN {one_line(listed.get('title'))} ({listed.get('id')}): {type(e).__name__}"
+                  f"{f' HTTP {status}' if status else ''} — next run retries")
+            warnings += 1
+            keep |= {pid for pid, r in store.registry.items() if r["hivee_event_id"] == listed.get("id")}
+    gone = [r for pid, r in store.registry.items() if r["path"] and pid not in keep and to_unix(r["starts_at"]) >= since.timestamp()]
+    for r in sorted(gone, key=lambda r: r["event_id"] is not None):     # classes before the main event they are in
+        print(f"  gone {r['path']}: no longer provided on Hivee")
+        store.withdraw(r)
+    store.save()
+    print(f"[hivee] files changed {store.changed}, warnings {warnings}{' (dry-run)' if store.dry_run else ''}")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--region", required=True, help="data region, e.g. Japan")
+    ap.add_argument("--days", type=int, default=14, help="re-read the events that started in the last N days")
+    ap.add_argument("--api-url", default=API_URL)
+    ap.add_argument("--dry-run", action="store_true", help="read everything, write nothing")
+    _cli.add_api_args(ap, max_retries=5, retry_delay=10)
+    args = ap.parse_args(argv)
+    key = os.environ.get("HIVEE_PARTNER_KEY")
+    if not key:
+        print("HIVEE_PARTNER_KEY is not set — skipping Hivee events")
+        return 0
+    from scripts.common.region import class_support, load_region_classifier
+    cls = class_support(load_region_classifier(args.region))
+    if cls is None:
+        raise SystemExit(f"region {args.region} does not handle class brackets")
+    return run(HiveeApi(args.api_url, key), Store(args.region, args.dry_run), StartggLookup(args), cls, args.days)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

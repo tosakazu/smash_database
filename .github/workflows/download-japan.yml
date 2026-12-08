@@ -12,6 +12,7 @@
 #     誰かが自分のブランチでワークフローを書き換えて実行しても鍵は渡らない。
 #   - JP_STARTGG_TOKEN = 日本の取得用の start.gg トークン。JP_DATA_DEPLOY_KEY = このリポジトリだけに効く書き込み用
 #     deploy key (data-Japan の「owner only」ルールを通れるのは所有者とこの deploy key だけ)。北米は別の鍵を使う。
+#   - HIVEE_PARTNER_KEY = Hivee の公開 API のパートナーキー (結果の提供がオンの大会を読むだけ)。
 #   - pull_request などの外から起動できるトリガーは付けない。
 #
 # 軽量モード (quick=true、2026-10-27〜): 15 分ごとに dispatch Worker が起動する。前の回 (軽量・通常どちらでも) が
@@ -203,6 +204,19 @@ jobs:
         run: |
           python -u -m scripts.common.challonge_classes fetch --region Japan --done-out "$RUNNER_TEMP/class_done.txt" \
             || echo "::warning::Challonge の下位クラスの取得が失敗 (次回また試す)"
+
+      # Hivee (hivee.jp) で開かれた大会のうち、主催者が SPSP への結果の提供をオンにしているもの。終わった大会だけ書く。
+      # 取り込みの開始日 (hivee_events.py の FIRST_DAY) より前の大会は取り込まない。直近 14 日の大会は毎回読み直し、
+      # 変わったファイルだけ書く。HIVEE_PARTNER_KEY (Hivee が SPSP に発行したキー) が無ければ何もしない。
+      # start.gg のトークンは、users.jsonl にまだ居ない選手と、下位クラスの親の大会を調べるのに使う
+      - name: Hivee の大会
+        if: ${{ !inputs.quick }}
+        env:
+          HIVEE_PARTNER_KEY: ${{ secrets.HIVEE_PARTNER_KEY }}
+          STARTGG_TOKEN: ${{ secrets.JP_STARTGG_TOKEN }}
+        run: |
+          python -u -m scripts.common.hivee_events --region Japan \
+            || echo "::warning::Hivee の大会の取得が失敗 (次回また試す)"
 
       # 大会アイコンの記録が無い大会 (手で足した大会など、download.py の一覧を通らなかったもの) を start.gg に聞いて埋める
       # (2026-11-02〜)。記録がある大会 (アイコン無し = url null も含む) は聞かない。start.gg が返さない大会 (削除済み) は
