@@ -1,11 +1,11 @@
 {
-  "generated_at": 1796677487,
+  "generated_at": 1796688287,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 51,
+  "count": 53,
   "tournaments": [
     {
       "tournament_id": 980129,
@@ -17,14 +17,14 @@
       "city": "渋谷区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 28,
+      "num_attendees": 30,
       "url": "/tournament/153-shibuya-tatsu",
       "events": [
         {
           "event_id": 1766784,
           "event_slug": "tournament/153-shibuya-tatsu/event/singles",
           "event_name": "Singles",
-          "num_entrants": 28,
+          "num_entrants": 30,
           "type": 1,
           "start_at": 1796724000
         }
@@ -117,14 +117,14 @@
       "city": "台東区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 7,
+      "num_attendees": 8,
       "url": "/tournament/10-614",
       "events": [
         {
           "event_id": 1762449,
           "event_slug": "tournament/10-614/event/on",
           "event_name": "シングルス（１on１トーナメント）",
-          "num_entrants": 6,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1796889600
         }
@@ -1114,14 +1114,14 @@
       "city": "大東市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 320,
+      "num_attendees": 321,
       "url": "/tournament/75-sp-1",
       "events": [
         {
           "event_id": 1764669,
           "event_slug": "tournament/75-sp-1/event/1on1",
           "event_name": "予選あり1on1トーナメント",
-          "num_entrants": 314,
+          "num_entrants": 315,
           "type": 1,
           "start_at": 1798248600
         }
@@ -1193,6 +1193,52 @@
           "num_entrants": 10,
           "type": 1,
           "start_at": 1798344000
+        }
+      ]
+    },
+    {
+      "tournament_id": 978015,
+      "tournament_slug": "tournament/28-625",
+      "tournament_name": "28(月)上野スマコミ#625(オープン)",
+      "start_at": 1798444800,
+      "end_at": 1798466400,
+      "is_online": false,
+      "city": "台東区",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 3,
+      "url": "/tournament/28-625",
+      "events": [
+        {
+          "event_id": 1762458,
+          "event_slug": "tournament/28-625/event/on",
+          "event_name": "シングルス（１on１トーナメント）",
+          "num_entrants": 3,
+          "type": 1,
+          "start_at": 1798444800
+        }
+      ]
+    },
+    {
+      "tournament_id": 979279,
+      "tournament_slug": "tournament/gg-23-kannai-gg",
+      "tournament_name": "関内GG #23/kannai-gg",
+      "start_at": 1798448400,
+      "end_at": 1798461000,
+      "is_online": false,
+      "city": "横浜市",
+      "venue_name": "おださがプラザ",
+      "country_code": "JP",
+      "num_attendees": 0,
+      "url": "/tournament/gg-23-kannai-gg",
+      "events": [
+        {
+          "event_id": 1765029,
+          "event_slug": "tournament/gg-23-kannai-gg/event/kannai-gg-sp-1on1",
+          "event_name": "kannai-gg/スマブラSP 1on1",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1798448400
         }
       ]
     }
