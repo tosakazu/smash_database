@@ -1,0 +1,77 @@
+{
+  "event_id": 1763748,
+  "event_name": "Ultmate Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2467190,
+      "name": "予選(Bo3)",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 56,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3545564,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2467191,
+      "name": "TOP16 (Bo3)",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 16,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3545565,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2467193,
+      "name": "TOP8",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3545567,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2467192,
+      "name": "Bクラス",
+      "order": 4,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 16,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3545566,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2467194,
+      "name": "Cクラス",
+      "order": 5,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 24,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3545568,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
