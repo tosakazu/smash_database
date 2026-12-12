@@ -1,0 +1,49 @@
+{
+  "event_id": 1767698,
+  "event_name": "Ultimate Singles 7:00 PM",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2472240,
+      "name": "Bracket",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 31,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3551779,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2472241,
+      "name": "Top 8  Sumidero",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3551780,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2472242,
+      "name": "Amateur Bracket",
+      "order": 3,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 13,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3551781,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
