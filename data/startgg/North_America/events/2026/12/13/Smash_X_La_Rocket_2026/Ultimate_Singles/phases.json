@@ -1,0 +1,155 @@
+{
+  "event_id": 1753198,
+  "event_name": "Ultimate Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2453616,
+      "name": "Fase de Grupos",
+      "order": 1,
+      "bracket_type": "ROUND_ROBIN",
+      "num_seeds": 96,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3527711,
+          "display": "A1"
+        },
+        {
+          "id": 3527709,
+          "display": "A2"
+        },
+        {
+          "id": 3558919,
+          "display": "A3"
+        },
+        {
+          "id": 3558921,
+          "display": "A4"
+        },
+        {
+          "id": 3558923,
+          "display": "A5"
+        },
+        {
+          "id": 3558925,
+          "display": "A6"
+        },
+        {
+          "id": 3558927,
+          "display": "A7"
+        },
+        {
+          "id": 3561410,
+          "display": "A8"
+        },
+        {
+          "id": 3561412,
+          "display": "A9"
+        },
+        {
+          "id": 3563123,
+          "display": "A10"
+        },
+        {
+          "id": 3527710,
+          "display": "A11"
+        },
+        {
+          "id": 3527714,
+          "display": "A12"
+        },
+        {
+          "id": 3527708,
+          "display": "B1"
+        },
+        {
+          "id": 3527712,
+          "display": "B2"
+        },
+        {
+          "id": 3527715,
+          "display": "B3"
+        },
+        {
+          "id": 3558920,
+          "display": "B4"
+        },
+        {
+          "id": 3558922,
+          "display": "B5"
+        },
+        {
+          "id": 3558924,
+          "display": "B6"
+        },
+        {
+          "id": 3558926,
+          "display": "B7"
+        },
+        {
+          "id": 3558928,
+          "display": "B8"
+        },
+        {
+          "id": 3561411,
+          "display": "B9"
+        },
+        {
+          "id": 3563122,
+          "display": "B10"
+        },
+        {
+          "id": 3563124,
+          "display": "B11"
+        },
+        {
+          "id": 3527713,
+          "display": "B12"
+        }
+      ]
+    },
+    {
+      "id": 2453617,
+      "name": "Top 48",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 48,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3527716,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2476932,
+      "name": "Top 8",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3558929,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2480477,
+      "name": "Amateur Bracket",
+      "order": 4,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 45,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3563835,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
