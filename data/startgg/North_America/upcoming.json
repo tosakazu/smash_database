@@ -1,1359 +1,78 @@
 {
-  "generated_at": 1797331535,
-  "country_code": "BZ,KN,SV,CU,HN,GP,PR,PA,KY,CA,AG,BM,US,TC,GU,MQ,VC,CW,AW,DM,CR,GL,MX,LC,DO,VG,VI,TT,BL,SX,MF,MS,AI,GT,JM,BS,NI,GD,PM,BB,BQ,HT",
+  "generated_at": 1797416790,
+  "country_code": "CA,BZ,KN,TT,GT,KY,BL,MF,AI,VG,MS,MQ,CR,BB,MX,AW,HT,DO,PM,CW,TC,AG,GP,GU,LC,SX,VC,CU,DM,JM,BM,GL,GD,VI,NI,BS,HN,PR,US,PA,SV,BQ",
   "country_codes": [
+    "CA",
     "BZ",
     "KN",
-    "SV",
-    "CU",
-    "HN",
-    "GP",
-    "PR",
-    "PA",
-    "KY",
-    "CA",
-    "AG",
-    "BM",
-    "US",
-    "TC",
-    "GU",
-    "MQ",
-    "VC",
-    "CW",
-    "AW",
-    "DM",
-    "CR",
-    "GL",
-    "MX",
-    "LC",
-    "DO",
-    "VG",
-    "VI",
     "TT",
-    "BL",
-    "SX",
-    "MF",
-    "MS",
-    "AI",
     "GT",
-    "JM",
-    "BS",
-    "NI",
-    "GD",
-    "PM",
+    "KY",
+    "BL",
+    "MF",
+    "AI",
+    "VG",
+    "MS",
+    "MQ",
+    "CR",
     "BB",
-    "BQ",
-    "HT"
+    "MX",
+    "AW",
+    "HT",
+    "DO",
+    "PM",
+    "CW",
+    "TC",
+    "AG",
+    "GP",
+    "GU",
+    "LC",
+    "SX",
+    "VC",
+    "CU",
+    "DM",
+    "JM",
+    "BM",
+    "GL",
+    "GD",
+    "VI",
+    "NI",
+    "BS",
+    "HN",
+    "PR",
+    "US",
+    "PA",
+    "SV",
+    "BQ"
   ],
   "lookahead_days": 21,
-  "count": 314,
+  "count": 309,
   "tournaments": [
     {
-      "tournament_id": 983118,
-      "tournament_slug": "tournament/the-granary-3",
-      "tournament_name": "The Granary #3",
-      "start_at": 1797354000,
-      "end_at": 1797382800,
-      "is_online": false,
-      "city": "Berkeley Springs",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 8,
-      "url": "/tournament/the-granary-3",
-      "events": [
-        {
-          "event_id": 1773194,
-          "event_slug": "tournament/the-granary-3/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797372000
-        }
-      ]
-    },
-    {
-      "tournament_id": 983301,
-      "tournament_slug": "tournament/lsc-up-honorable-holiday-hostilities-26",
-      "tournament_name": "LSC-UP Honorable Holiday Hostilities '26",
-      "start_at": 1797357600,
-      "end_at": 1797372000,
-      "is_online": false,
-      "city": "Houston",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 6,
-      "url": "/tournament/lsc-up-honorable-holiday-hostilities-26",
-      "events": [
-        {
-          "event_id": 1773559,
-          "event_slug": "tournament/lsc-up-honorable-holiday-hostilities-26/event/honorable-holiday-hostilities-26",
-          "event_name": "Honorable Holiday Hostilities '26",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797357600
-        }
-      ]
-    },
-    {
-      "tournament_id": 982569,
-      "tournament_slug": "tournament/le-hub-254",
-      "tournament_name": "Le Hub 254",
-      "start_at": 1797368400,
-      "end_at": 1797388140,
-      "is_online": false,
-      "city": "Moncton",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 18,
-      "url": "/tournament/le-hub-254",
-      "events": [
-        {
-          "event_id": 1772046,
-          "event_slug": "tournament/le-hub-254/event/ultimate-singles-18h30-6-30pm",
-          "event_name": "Ultimate Singles (18h30/6:30pm)",
-          "num_entrants": 8,
-          "type": 1,
-          "start_at": 1797373800
-        }
-      ]
-    },
-    {
-      "tournament_id": 982788,
-      "tournament_slug": "tournament/share-stock-76",
-      "tournament_name": "Share Stock #76",
-      "start_at": 1797368400,
-      "end_at": 1797390000,
-      "is_online": false,
-      "city": "Columbia",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 12,
-      "url": "/tournament/share-stock-76",
-      "events": [
-        {
-          "event_id": 1772508,
-          "event_slug": "tournament/share-stock-76/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 12,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1772522,
-          "event_slug": "tournament/share-stock-76/event/randoms-squad-strike",
-          "event_name": "Randoms Squad Strike",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797372000
-        },
-        {
-          "event_id": 1772509,
-          "event_slug": "tournament/share-stock-76/event/redemption-bracket",
-          "event_name": "Redemption Bracket",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797384600
-        }
-      ]
-    },
-    {
-      "tournament_id": 983130,
-      "tournament_slug": "tournament/cfg-tuesday-trials-271-omega-the-bubby-edge",
-      "tournament_name": "CFG Tuesday Trials 271: Omega the Bubby Edge",
-      "start_at": 1797372000,
-      "end_at": 1797397140,
-      "is_online": false,
-      "city": "Columbus",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 21,
-      "url": "/tournament/cfg-tuesday-trials-271-omega-the-bubby-edge",
-      "events": [
-        {
-          "event_id": 1773214,
-          "event_slug": "tournament/cfg-tuesday-trials-271-omega-the-bubby-edge/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1773219,
-          "event_slug": "tournament/cfg-tuesday-trials-271-omega-the-bubby-edge/event/ultimate-singles-waitlist",
-          "event_name": "Ultimate Singles Waitlist",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 983289,
-      "tournament_slug": "tournament/old-school-smashing-24",
-      "tournament_name": "Old School Smashing #24",
-      "start_at": 1797372000,
-      "end_at": 1797385500,
-      "is_online": false,
-      "city": "Lexington",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 13,
-      "url": "/tournament/old-school-smashing-24",
-      "events": [
-        {
-          "event_id": 1773539,
-          "event_slug": "tournament/old-school-smashing-24/event/old-school-smashing-ultimate-singles",
-          "event_name": "Old School Smashing - Ultimate Singles",
-          "num_entrants": 13,
-          "type": 1,
-          "start_at": 1797372000
-        }
-      ]
-    },
-    {
-      "tournament_id": 983455,
-      "tournament_slug": "tournament/more-than-friendlies-321",
-      "tournament_name": "More than Friendlies #321",
-      "start_at": 1797372000,
-      "end_at": 1797397080,
-      "is_online": false,
-      "city": "Stroudsburg",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 7,
-      "url": "/tournament/more-than-friendlies-321",
-      "events": [
-        {
-          "event_id": 1773807,
-          "event_slug": "tournament/more-than-friendlies-321/event/ult-singles-bracket",
-          "event_name": "Ult. Singles - Bracket",
-          "num_entrants": 7,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1773808,
-          "event_slug": "tournament/more-than-friendlies-321/event/redemption-bracket-ult-singles",
-          "event_name": "Redemption Bracket - Ult. Singles",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1798581600
-        }
-      ]
-    },
-    {
-      "tournament_id": 971699,
-      "tournament_slug": "tournament/tiger-clash-winter-showdown",
-      "tournament_name": "Tiger Clash Winter Showdown",
-      "start_at": 1797375600,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "San Antonio",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 6,
-      "url": "/tournament/tiger-clash-winter-showdown",
-      "events": [
-        {
-          "event_id": 1748864,
-          "event_slug": "tournament/tiger-clash-winter-showdown/event/tiger-clash-winter-showdown",
-          "event_name": "Tiger Clash Winter Showdown",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797375600
-        }
-      ]
-    },
-    {
-      "tournament_id": 982447,
-      "tournament_slug": "tournament/sparring-grounds-147",
-      "tournament_name": "Sparring Grounds #147",
-      "start_at": 1797375600,
-      "end_at": 1797390000,
-      "is_online": false,
-      "city": "Windsor",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 14,
-      "url": "/tournament/sparring-grounds-147",
-      "events": [
-        {
-          "event_id": 1771787,
-          "event_slug": "tournament/sparring-grounds-147/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 14,
-          "type": 1,
-          "start_at": 1797375600
-        },
-        {
-          "event_id": 1771788,
-          "event_slug": "tournament/sparring-grounds-147/event/ultimate-amateurs",
-          "event_name": "Ultimate Amateurs",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797375600
-        }
-      ]
-    },
-    {
-      "tournament_id": 982565,
-      "tournament_slug": "tournament/atlantic-cape-clash-5",
-      "tournament_name": "Atlantic Cape Clash #5",
-      "start_at": 1797375600,
-      "end_at": 1797388200,
-      "is_online": false,
-      "city": "Hamilton",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 7,
-      "url": "/tournament/atlantic-cape-clash-5",
-      "events": [
-        {
-          "event_id": 1772043,
-          "event_slug": "tournament/atlantic-cape-clash-5/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 7,
-          "type": 1,
-          "start_at": 1797375600
-        }
-      ]
-    },
-    {
-      "tournament_id": 982802,
-      "tournament_slug": "tournament/los-rigkyos-6",
-      "tournament_name": "Los Rigkyos #6",
-      "start_at": 1797375600,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Morelia",
-      "venue_name": "",
-      "country_code": "MX",
-      "num_attendees": 3,
-      "url": "/tournament/los-rigkyos-6",
-      "events": [
-        {
-          "event_id": 1772542,
-          "event_slug": "tournament/los-rigkyos-6/event/rigsingleskyo",
-          "event_name": "RigSinglesKyo",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797375600
-        }
-      ]
-    },
-    {
-      "tournament_id": 983025,
-      "tournament_slug": "tournament/socasmash-208-myrtle-s-weekly",
-      "tournament_name": "SocaSmash 208: Myrtle's Weekly",
-      "start_at": 1797375600,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Myrtle Beach",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 6,
-      "url": "/tournament/socasmash-208-myrtle-s-weekly",
-      "events": [
-        {
-          "event_id": 1772993,
-          "event_slug": "tournament/socasmash-208-myrtle-s-weekly/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 5,
-          "type": 1,
-          "start_at": 1797381000
-        },
-        {
-          "event_id": 1772996,
-          "event_slug": "tournament/socasmash-208-myrtle-s-weekly/event/giant",
-          "event_name": "Giant",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1796770800
-        }
-      ]
-    },
-    {
-      "tournament_id": 983679,
-      "tournament_slug": "tournament/drive-impact-69",
-      "tournament_name": "Drive Impact #69",
-      "start_at": 1797375600,
-      "end_at": 1798596000,
-      "is_online": false,
-      "city": "Benton Harbor",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 4,
-      "url": "/tournament/drive-impact-69",
-      "events": [
-        {
-          "event_id": 1774302,
-          "event_slug": "tournament/drive-impact-69/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 4,
-          "type": 1,
-          "start_at": 1797375600
-        },
-        {
-          "event_id": 1774303,
-          "event_slug": "tournament/drive-impact-69/event/random",
-          "event_name": "RANDOM!",
-          "num_entrants": 4,
-          "type": 1,
-          "start_at": 1797381000
-        }
-      ]
-    },
-    {
-      "tournament_id": 984306,
-      "tournament_slug": "tournament/jaxsmash-weekly-leaderboard-12-15-26",
-      "tournament_name": "JaxSmash Weekly @ Leaderboard 12/15/26",
-      "start_at": 1797375600,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Jacksonville",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 1,
-      "url": "/tournament/jaxsmash-weekly-leaderboard-12-15-26",
-      "events": [
-        {
-          "event_id": 1775671,
-          "event_slug": "tournament/jaxsmash-weekly-leaderboard-12-15-26/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1797375600
-        }
-      ]
-    },
-    {
-      "tournament_id": 983818,
-      "tournament_slug": "tournament/buster-out-207-smash-ultimate-weekly-at-refuge-gaming",
-      "tournament_name": "Buster Out #207 - Smash Ultimate Weekly at Refuge Gaming",
-      "start_at": 1797376500,
-      "end_at": 1797396900,
-      "is_online": false,
-      "city": "Brunswick",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 16,
-      "url": "/tournament/buster-out-207-smash-ultimate-weekly-at-refuge-gaming",
-      "events": [
-        {
-          "event_id": 1774608,
-          "event_slug": "tournament/buster-out-207-smash-ultimate-weekly-at-refuge-gaming/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 16,
-          "type": 1,
-          "start_at": 1797378300
-        },
-        {
-          "event_id": 1774609,
-          "event_slug": "tournament/buster-out-207-smash-ultimate-weekly-at-refuge-gaming/event/oops-all-yoshis-side-bracket",
-          "event_name": "OOPS! All Yoshis! (Side Bracket)",
-          "num_entrants": 9,
-          "type": 1,
-          "start_at": 1797376500
-        }
-      ]
-    },
-    {
-      "tournament_id": 984200,
-      "tournament_slug": "tournament/cjm-chronicles-33",
-      "tournament_name": "CJM chronicles #33",
-      "start_at": 1797376500,
-      "end_at": 1797388200,
-      "is_online": false,
-      "city": "Laval",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 1,
-      "url": "/tournament/cjm-chronicles-33",
-      "events": [
-        {
-          "event_id": 1775445,
-          "event_slug": "tournament/cjm-chronicles-33/event/cjm-chronicles-32",
-          "event_name": "CJM chronicles #32",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1797377400
-        }
-      ]
-    },
-    {
-      "tournament_id": 980613,
-      "tournament_slug": "tournament/titanforge-smash-4",
-      "tournament_name": "TitanForge Smash #4",
-      "start_at": 1797377400,
-      "end_at": 1797388200,
-      "is_online": false,
-      "city": "Harrisonburg",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 1,
-      "url": "/tournament/titanforge-smash-4",
-      "events": [
-        {
-          "event_id": 1767880,
-          "event_slug": "tournament/titanforge-smash-4/event/smash-ultimate-singles",
-          "event_name": "Smash Ultimate Singles",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1797377400
-        }
-      ]
-    },
-    {
-      "tournament_id": 983072,
-      "tournament_slug": "tournament/don-t-miss-the-tech-3-crowder-joplin",
-      "tournament_name": "Don't Miss the Tech! #3 @ Crowder Joplin",
-      "start_at": 1797377400,
-      "end_at": 1797390000,
-      "is_online": false,
-      "city": "Joplin",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 19,
-      "url": "/tournament/don-t-miss-the-tech-3-crowder-joplin",
-      "events": [
-        {
-          "event_id": 1773095,
-          "event_slug": "tournament/don-t-miss-the-tech-3-crowder-joplin/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 19,
-          "type": 1,
-          "start_at": 1797377340
-        },
-        {
-          "event_id": 1774490,
-          "event_slug": "tournament/don-t-miss-the-tech-3-crowder-joplin/event/redemption-bracket",
-          "event_name": "Redemption Bracket",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797382800
-        }
-      ]
-    },
-    {
-      "tournament_id": 984162,
-      "tournament_slug": "tournament/tatsumaki-tuesdays-156-ragna-from-guilty-gear-strive-edition",
-      "tournament_name": "Tatsumaki Tuesdays #156 ~ RAGNA FROM GUILTY GEAR -STRIVE- EDITION",
-      "start_at": 1797377400,
-      "end_at": 1797395400,
-      "is_online": false,
-      "city": "Montréal",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 3,
-      "url": "/tournament/tatsumaki-tuesdays-156-ragna-from-guilty-gear-strive-edition",
-      "events": [
-        {
-          "event_id": 1775365,
-          "event_slug": "tournament/tatsumaki-tuesdays-156-ragna-from-guilty-gear-strive-edition/event/ssbu",
-          "event_name": "SSBU",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797379260
-        }
-      ]
-    },
-    {
-      "tournament_id": 981972,
-      "tournament_slug": "tournament/toploaded-smash-6",
-      "tournament_name": "Toploaded Smash #6",
-      "start_at": 1797379200,
-      "end_at": 1797386400,
-      "is_online": false,
-      "city": "Northville",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 2,
-      "url": "/tournament/toploaded-smash-6",
-      "events": [
-        {
-          "event_id": 1770798,
-          "event_slug": "tournament/toploaded-smash-6/event/smash-ultimate-singles",
-          "event_name": "Smash Ultimate Singles",
-          "num_entrants": 2,
-          "type": 1,
-          "start_at": 1797382800
-        }
-      ]
-    },
-    {
-      "tournament_id": 982594,
-      "tournament_slug": "tournament/shibam-brawl-34-1",
-      "tournament_name": "Shibam Brawl #34",
-      "start_at": 1797379200,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "Alpharetta",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 7,
-      "url": "/tournament/shibam-brawl-34-1",
-      "events": [
-        {
-          "event_id": 1772100,
-          "event_slug": "tournament/shibam-brawl-34-1/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 7,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1772101,
-          "event_slug": "tournament/shibam-brawl-34-1/event/redemption-ladder",
-          "event_name": "Redemption Ladder",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1796731200
-        }
-      ]
-    },
-    {
-      "tournament_id": 982655,
-      "tournament_slug": "tournament/citadel-presents-the-bowsery-47",
-      "tournament_name": "Citadel Presents: The Bowsery #47",
-      "start_at": 1797379200,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "New York",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 25,
-      "url": "/tournament/citadel-presents-the-bowsery-47",
-      "events": [
-        {
-          "event_id": 1772221,
-          "event_slug": "tournament/citadel-presents-the-bowsery-47/event/smash-ultimate-singles",
-          "event_name": "Smash Ultimate Singles",
-          "num_entrants": 25,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 982852,
-      "tournament_slug": "tournament/stomp-x-knee-5",
-      "tournament_name": "STOMP x KNEE #5",
-      "start_at": 1797379200,
-      "end_at": 1797400800,
-      "is_online": false,
-      "city": "Lethbridge",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 9,
-      "url": "/tournament/stomp-x-knee-5",
-      "events": [
-        {
-          "event_id": 1772662,
-          "event_slug": "tournament/stomp-x-knee-5/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 5,
-          "type": 1,
-          "start_at": 1797381000
-        }
-      ]
-    },
-    {
-      "tournament_id": 982977,
-      "tournament_slug": "tournament/smash-ultimate-tr-226",
-      "tournament_name": "Smash Ultimate @ TR #226",
-      "start_at": 1797379200,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Trois-Rivières",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 9,
-      "url": "/tournament/smash-ultimate-tr-226",
-      "events": [
-        {
-          "event_id": 1772910,
-          "event_slug": "tournament/smash-ultimate-tr-226/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 9,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1772911,
-          "event_slug": "tournament/smash-ultimate-tr-226/event/smash-ultimate-redemption",
-          "event_name": "Smash Ultimate @ Redemption",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 983665,
-      "tournament_slug": "tournament/cooped-up-eavesdrop-brewery-69",
-      "tournament_name": "Cooped Up @ Eavesdrop Brewery #69",
-      "start_at": 1797379200,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Manassas",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 13,
-      "url": "/tournament/cooped-up-eavesdrop-brewery-69",
-      "events": [
-        {
-          "event_id": 1774277,
-          "event_slug": "tournament/cooped-up-eavesdrop-brewery-69/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 13,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 983807,
-      "tournament_slug": "tournament/shcl-presents-the-monthly-colchester-clash-30",
-      "tournament_name": "SHCL Presents: The Monthly Colchester Clash #30",
-      "start_at": 1797379200,
-      "end_at": 1797400800,
-      "is_online": false,
-      "city": "Sherwood Park",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 8,
-      "url": "/tournament/shcl-presents-the-monthly-colchester-clash-30",
-      "events": [
-        {
-          "event_id": 1774580,
-          "event_slug": "tournament/shcl-presents-the-monthly-colchester-clash-30/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 5,
-          "type": 1,
-          "start_at": 1797381000
-        },
-        {
-          "event_id": 1774582,
-          "event_slug": "tournament/shcl-presents-the-monthly-colchester-clash-30/event/beginners-bracket",
-          "event_name": "Beginners Bracket",
-          "num_entrants": 2,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1774581,
-          "event_slug": "tournament/shcl-presents-the-monthly-colchester-clash-30/event/ultimate-ladder",
-          "event_name": "Ultimate Ladder",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 984128,
-      "tournament_slug": "tournament/kettering-university-bulldog-bash-69",
-      "tournament_name": "Kettering University Bulldog Bash 69",
-      "start_at": 1797379200,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "Flint",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 7,
-      "url": "/tournament/kettering-university-bulldog-bash-69",
-      "events": [
-        {
-          "event_id": 1775301,
-          "event_slug": "tournament/kettering-university-bulldog-bash-69/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 7,
-          "type": 1,
-          "start_at": 1797379200
-        },
-        {
-          "event_id": 1775302,
-          "event_slug": "tournament/kettering-university-bulldog-bash-69/event/ams",
-          "event_name": "AMs",
-          "num_entrants": 2,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 984136,
-      "tournament_slug": "tournament/bender-brawl-9",
-      "tournament_name": "Bender Brawl 9",
-      "start_at": 1797379200,
-      "end_at": 1797390000,
-      "is_online": false,
-      "city": "Richmond",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 3,
-      "url": "/tournament/bender-brawl-9",
-      "events": [
-        {
-          "event_id": 1775322,
-          "event_slug": "tournament/bender-brawl-9/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797379200
-        }
-      ]
-    },
-    {
-      "tournament_id": 984009,
-      "tournament_slug": "tournament/make-it-click-59",
-      "tournament_name": "Make It CLICK! #59",
-      "start_at": 1797379800,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Ottawa",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 5,
-      "url": "/tournament/make-it-click-59",
-      "events": [
-        {
-          "event_id": 1775033,
-          "event_slug": "tournament/make-it-click-59/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 5,
-          "type": 1,
-          "start_at": 1797379800
-        },
-        {
-          "event_id": 1775034,
-          "event_slug": "tournament/make-it-click-59/event/amateur-bracket-bo3",
-          "event_name": "Amateur Bracket (Bo3)",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797384960
-        }
-      ]
-    },
-    {
-      "tournament_id": 980836,
-      "tournament_slug": "tournament/rogue-rumble-184",
-      "tournament_name": "Rogue Rumble 184",
-      "start_at": 1797381000,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Baton Rouge",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 8,
-      "url": "/tournament/rogue-rumble-184",
-      "events": [
-        {
-          "event_id": 1768364,
-          "event_slug": "tournament/rogue-rumble-184/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 8,
-          "type": 1,
-          "start_at": 1797381000
-        }
-      ]
-    },
-    {
-      "tournament_id": 983798,
-      "tournament_slug": "tournament/ruston-rumble-108",
-      "tournament_name": "Ruston Rumble #108",
-      "start_at": 1797381000,
-      "end_at": 1797400800,
-      "is_online": false,
-      "city": "Ruston",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 7,
-      "url": "/tournament/ruston-rumble-108",
-      "events": [
-        {
-          "event_id": 1774564,
-          "event_slug": "tournament/ruston-rumble-108/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 7,
-          "type": 1,
-          "start_at": 1797382800
-        }
-      ]
-    },
-    {
-      "tournament_id": 984120,
-      "tournament_slug": "tournament/mru-smash-178",
-      "tournament_name": "MRU Smash #178",
-      "start_at": 1797381000,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "Calgary",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 1,
-      "url": "/tournament/mru-smash-178",
-      "events": [
-        {
-          "event_id": 1775278,
-          "event_slug": "tournament/mru-smash-178/event/smash-ultimate-singles",
-          "event_name": "Smash Ultimate Singles",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1797381000
-        },
-        {
-          "event_id": 1775279,
-          "event_slug": "tournament/mru-smash-178/event/amateur-bracket",
-          "event_name": "Amateur Bracket",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1796776200
-        }
-      ]
-    },
-    {
-      "tournament_id": 984201,
-      "tournament_slug": "tournament/undiscovered-smash-427",
-      "tournament_name": "Undiscovered Smash 427",
-      "start_at": 1797381900,
-      "end_at": 1797397080,
-      "is_online": false,
-      "city": "White Plains",
-      "venue_name": "Undiscovered Realm",
-      "country_code": "US",
-      "num_attendees": 3,
-      "url": "/tournament/undiscovered-smash-427",
-      "events": [
-        {
-          "event_id": 1775447,
-          "event_slug": "tournament/undiscovered-smash-427/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797381900
-        }
-      ]
-    },
-    {
-      "tournament_id": 982819,
-      "tournament_slug": "tournament/tuesdays-at-d-b-73",
-      "tournament_name": "Tuesdays at D&B #73",
-      "start_at": 1797382800,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Schaumburg",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 12,
-      "url": "/tournament/tuesdays-at-d-b-73",
-      "events": [
-        {
-          "event_id": 1772590,
-          "event_slug": "tournament/tuesdays-at-d-b-73/event/super-smash-bros-ultimate",
-          "event_name": "Super Smash Bros. Ultimate",
-          "num_entrants": 5,
-          "type": 1,
-          "start_at": 1797382800
-        }
-      ]
-    },
-    {
-      "tournament_id": 983756,
-      "tournament_slug": "tournament/game-quest-weekly-136-featuring-ragna-bloodette",
-      "tournament_name": "Game Quest Weekly #136: Featuring Ragna Bloodette!!",
-      "start_at": 1797382800,
-      "end_at": 1797400800,
-      "is_online": false,
-      "city": "Prince George",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 4,
-      "url": "/tournament/game-quest-weekly-136-featuring-ragna-bloodette",
-      "events": [
-        {
-          "event_id": 1774468,
-          "event_slug": "tournament/game-quest-weekly-136-featuring-ragna-bloodette/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797382800
-        }
-      ]
-    },
-    {
-      "tournament_id": 983871,
-      "tournament_slug": "tournament/up-the-block-158",
-      "tournament_name": "UP THE BLOCK #158",
-      "start_at": 1797382800,
-      "end_at": 1797742800,
-      "is_online": false,
-      "city": "New York",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 8,
-      "url": "/tournament/up-the-block-158",
-      "events": [
-        {
-          "event_id": 1774729,
-          "event_slug": "tournament/up-the-block-158/event/smash-ultimate-thur-12-17",
-          "event_name": "Smash Ultimate (THUR 12/17)",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1797555600
-        }
-      ]
-    },
-    {
-      "tournament_id": 983880,
-      "tournament_slug": "tournament/magic-city-smash-190",
-      "tournament_name": "Magic City Smash 190",
-      "start_at": 1797382800,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "Birmingham",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 10,
-      "url": "/tournament/magic-city-smash-190",
-      "events": [
-        {
-          "event_id": 1774753,
-          "event_slug": "tournament/magic-city-smash-190/event/singles",
-          "event_name": "Singles",
-          "num_entrants": 10,
-          "type": 1,
-          "start_at": 1797382800
-        }
-      ]
-    },
-    {
-      "tournament_id": 980064,
-      "tournament_slug": "tournament/the-smash-parade-105-12-15-26",
-      "tournament_name": "The Smash Parade #105 (12/15/26)",
-      "start_at": 1797384600,
-      "end_at": 1797399000,
-      "is_online": false,
-      "city": "Spokane",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 6,
-      "url": "/tournament/the-smash-parade-105-12-15-26",
-      "events": [
-        {
-          "event_id": 1766669,
-          "event_slug": "tournament/the-smash-parade-105-12-15-26/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797384600
-        }
-      ]
-    },
-    {
-      "tournament_id": 983797,
-      "tournament_slug": "tournament/utk-winter-weekly-1-woah-its-cold-outside",
-      "tournament_name": "UTK Winter Weekly #1 woah its cold outside!",
-      "start_at": 1797384600,
-      "end_at": 1797393600,
-      "is_online": false,
-      "city": "Knoxville",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 6,
-      "url": "/tournament/utk-winter-weekly-1-woah-its-cold-outside",
-      "events": [
-        {
-          "event_id": 1774563,
-          "event_slug": "tournament/utk-winter-weekly-1-woah-its-cold-outside/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797384600
-        }
-      ]
-    },
-    {
-      "tournament_id": 983848,
-      "tournament_slug": "tournament/uvic-smash-ultimate-181",
-      "tournament_name": "Uvic Smash Ultimate 181",
-      "start_at": 1797384660,
-      "end_at": 1797407940,
-      "is_online": false,
-      "city": "Victoria",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 7,
-      "url": "/tournament/uvic-smash-ultimate-181",
-      "events": [
-        {
-          "event_id": 1774694,
-          "event_slug": "tournament/uvic-smash-ultimate-181/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 7,
-          "type": 1,
-          "start_at": 1797388200
-        },
-        {
-          "event_id": 1774695,
-          "event_slug": "tournament/uvic-smash-ultimate-181/event/amateur-bracket",
-          "event_name": "Amateur Bracket",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797391800
-        }
-      ]
-    },
-    {
-      "tournament_id": 982607,
-      "tournament_slug": "tournament/lan-king-weekly-12-15-26",
-      "tournament_name": "LAN King Weekly 12/15/26",
-      "start_at": 1797386400,
-      "end_at": 1797400800,
-      "is_online": false,
-      "city": "Provo",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 3,
-      "url": "/tournament/lan-king-weekly-12-15-26",
-      "events": [
-        {
-          "event_id": 1772126,
-          "event_slug": "tournament/lan-king-weekly-12-15-26/event/online-registration-for-offline-singles",
-          "event_name": "Online Registration for Offline Singles",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797386400
-        },
-        {
-          "event_id": 1772127,
-          "event_slug": "tournament/lan-king-weekly-12-15-26/event/0-2-redemption",
-          "event_name": "0-2 Redemption",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797343200
-        },
-        {
-          "event_id": 1772129,
-          "event_slug": "tournament/lan-king-weekly-12-15-26/event/1-2-redemption",
-          "event_name": "1-2(+) Redemption",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797343200
-        },
-        {
-          "event_id": 1772130,
-          "event_slug": "tournament/lan-king-weekly-12-15-26/event/2-2",
-          "event_name": "2-2+",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797343200
-        },
-        {
-          "event_id": 1772131,
-          "event_slug": "tournament/lan-king-weekly-12-15-26/event/dubs",
-          "event_name": "Dubs",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797386400
-        },
-        {
-          "event_id": 1772128,
-          "event_slug": "tournament/lan-king-weekly-12-15-26/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797386400
-        }
-      ]
-    },
-    {
-      "tournament_id": 983641,
-      "tournament_slug": "tournament/octagon-192",
-      "tournament_name": "Octagon #192",
-      "start_at": 1797386400,
-      "end_at": 1797406200,
-      "is_online": false,
-      "city": "Seattle",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 21,
-      "url": "/tournament/octagon-192",
-      "events": [
-        {
-          "event_id": 1774229,
-          "event_slug": "tournament/octagon-192/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 21,
-          "type": 1,
-          "start_at": 1797390000
-        },
-        {
-          "event_id": 1774230,
-          "event_slug": "tournament/octagon-192/event/redemption-bracket",
-          "event_name": "Redemption Bracket",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797397200
-        }
-      ]
-    },
-    {
-      "tournament_id": 984160,
-      "tournament_slug": "tournament/barnyard-brawls-118",
-      "tournament_name": "Barnyard Brawls #118",
-      "start_at": 1797386400,
-      "end_at": 1797397200,
-      "is_online": false,
-      "city": "El Paso",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 5,
-      "url": "/tournament/barnyard-brawls-118",
-      "events": [
-        {
-          "event_id": 1775360,
-          "event_slug": "tournament/barnyard-brawls-118/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 5,
-          "type": 1,
-          "start_at": 1797386400
-        }
-      ]
-    },
-    {
-      "tournament_id": 984242,
-      "tournament_slug": "tournament/dtown-dungeon-tuesdays-2",
-      "tournament_name": "DTOWN DUNGEON TUESDAYS #2",
-      "start_at": 1797387300,
-      "end_at": 1797404400,
-      "is_online": false,
-      "city": "Denver",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 3,
-      "url": "/tournament/dtown-dungeon-tuesdays-2",
-      "events": [
-        {
-          "event_id": 1775530,
-          "event_slug": "tournament/dtown-dungeon-tuesdays-2/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797387300
-        },
-        {
-          "event_id": 1775531,
-          "event_slug": "tournament/dtown-dungeon-tuesdays-2/event/redemption",
-          "event_name": "redemption",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797394500
-        }
-      ]
-    },
-    {
-      "tournament_id": 983091,
-      "tournament_slug": "tournament/shark-tank-225-all-i-want-for-christmas-is-a-new-office",
-      "tournament_name": "Shark Tank #225: All I Want for Christmas Is a New Office",
-      "start_at": 1797388200,
-      "end_at": 1797404400,
-      "is_online": false,
-      "city": "San Marino",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 19,
-      "url": "/tournament/shark-tank-225-all-i-want-for-christmas-is-a-new-office",
-      "events": [
-        {
-          "event_id": 1773125,
-          "event_slug": "tournament/shark-tank-225-all-i-want-for-christmas-is-a-new-office/event/shark-tank-singles-8-00-pm",
-          "event_name": "Shark Tank Singles - 8:00 PM",
-          "num_entrants": 19,
-          "type": 1,
-          "start_at": 1797388200
-        }
-      ]
-    },
-    {
-      "tournament_id": 983770,
-      "tournament_slug": "tournament/guildhouse-weekly-252-norcal-smash-and-fgc",
-      "tournament_name": "Guildhouse Weekly 252 - Norcal Smash and FGC",
-      "start_at": 1797390000,
-      "end_at": 1797577200,
-      "is_online": false,
-      "city": "San Jose",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 5,
-      "url": "/tournament/guildhouse-weekly-252-norcal-smash-and-fgc",
-      "events": [
-        {
-          "event_id": 1774497,
-          "event_slug": "tournament/guildhouse-weekly-252-norcal-smash-and-fgc/event/smash-ultimate-singles-switch-wednesday-7-30-pm",
-          "event_name": "Smash Ultimate Singles (Switch) - Wednesday - 7:30 pm",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797478200
-        },
-        {
-          "event_id": 1774498,
-          "event_slug": "tournament/guildhouse-weekly-252-norcal-smash-and-fgc/event/smash-ultimate-redemption-ladder-wednesday-8-30-pm",
-          "event_name": "Smash Ultimate Redemption Ladder - Wednesday - 8:30 pm",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797481800
-        }
-      ]
-    },
-    {
-      "tournament_id": 982599,
-      "tournament_slug": "tournament/versus-reborn-286",
-      "tournament_name": "VERSUS Reborn #286",
-      "start_at": 1797391800,
-      "end_at": 1797407940,
-      "is_online": false,
-      "city": "Sunnyvale",
-      "venue_name": "",
-      "country_code": "US",
-      "num_attendees": 4,
-      "url": "/tournament/versus-reborn-286",
-      "events": [
-        {
-          "event_id": 1772109,
-          "event_slug": "tournament/versus-reborn-286/event/smash-ultimate-singles",
-          "event_name": "Smash Ultimate - Singles",
-          "num_entrants": 4,
-          "type": 1,
-          "start_at": 1797391800
-        }
-      ]
-    },
-    {
       "tournament_id": 982857,
-      "tournament_slug": "tournament/encore-smash-378",
-      "tournament_name": "Encore Smash #378",
+      "tournament_slug": "tournament/encore-smash-378-ft-stratas-s-birthday-bracket",
+      "tournament_name": "Encore Smash #378 FT  Stratas's Birthday Bracket",
       "start_at": 1797436800,
       "end_at": 1797480000,
       "is_online": false,
       "city": "New Rochelle",
       "venue_name": "Encore Esports Gaming lounge",
       "country_code": "US",
-      "num_attendees": 7,
-      "url": "/tournament/encore-smash-378",
+      "num_attendees": 15,
+      "url": "/tournament/encore-smash-378-ft-stratas-s-birthday-bracket",
       "events": [
         {
           "event_id": 1772673,
-          "event_slug": "tournament/encore-smash-378/event/encore-smash-ultimate-singles",
+          "event_slug": "tournament/encore-smash-378-ft-stratas-s-birthday-bracket/event/encore-smash-ultimate-singles",
           "event_name": "Encore Smash Ultimate Singles",
-          "num_entrants": 7,
+          "num_entrants": 15,
           "type": 1,
           "start_at": 1797465600
         },
         {
           "event_id": 1772674,
-          "event_slug": "tournament/encore-smash-378/event/redemption-bracket",
-          "event_name": "Redemption Bracket",
+          "event_slug": "tournament/encore-smash-378-ft-stratas-s-birthday-bracket/event/fox-side-bracket",
+          "event_name": "Fox Side Bracket",
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797472800
@@ -1362,8 +81,8 @@
     },
     {
       "tournament_id": 984008,
-      "tournament_slug": "tournament/stag-showdown-goodbye-2027",
-      "tournament_name": "Stag Showdown - Goodbye 2027",
+      "tournament_slug": "tournament/stag-showdown-goodbye-2026",
+      "tournament_name": "Stag Showdown - Goodbye 2026",
       "start_at": 1797451200,
       "end_at": 1797656340,
       "is_online": true,
@@ -1371,15 +90,38 @@
       "venue_name": "",
       "country_code": "US",
       "num_attendees": 0,
-      "url": "/tournament/stag-showdown-goodbye-2027",
+      "url": "/tournament/stag-showdown-goodbye-2026",
       "events": [
         {
           "event_id": 1775030,
-          "event_slug": "tournament/stag-showdown-goodbye-2027/event/ultimate-singles",
+          "event_slug": "tournament/stag-showdown-goodbye-2026/event/ultimate-singles",
           "event_name": "Ultimate Singles",
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797451200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984389,
+      "tournament_slug": "tournament/the-side-deck-smash-328-12-23-26",
+      "tournament_name": "The Side Deck Smash #328 12/23/26",
+      "start_at": 1797454800,
+      "end_at": 1797476400,
+      "is_online": false,
+      "city": "Columbia",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 5,
+      "url": "/tournament/the-side-deck-smash-328-12-23-26",
+      "events": [
+        {
+          "event_id": 1775838,
+          "event_slug": "tournament/the-side-deck-smash-328-12-23-26/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 5,
+          "type": 1,
+          "start_at": 1798068600
         }
       ]
     },
@@ -1393,14 +135,14 @@
       "city": "South Portland",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 18,
+      "num_attendees": 24,
       "url": "/tournament/bww-148",
       "events": [
         {
           "event_id": 1705604,
           "event_slug": "tournament/bww-148/event/ultimate",
           "event_name": "Ultimate",
-          "num_entrants": 10,
+          "num_entrants": 15,
           "type": 1,
           "start_at": 1797463800
         }
@@ -1416,14 +158,14 @@
       "city": "Minneapolis",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 10,
       "url": "/tournament/dinky-dojo-92-roa2-pot-bonus",
       "events": [
         {
           "event_id": 1772613,
           "event_slug": "tournament/dinky-dojo-92-roa2-pot-bonus/event/smash-ultimate-singles",
           "event_name": "Smash Ultimate Singles",
-          "num_entrants": 3,
+          "num_entrants": 9,
           "type": 1,
           "start_at": 1797467400
         }
@@ -1439,14 +181,14 @@
       "city": "Warner Robins",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 12,
+      "num_attendees": 13,
       "url": "/tournament/reverb-runback-6-reverb-room",
       "events": [
         {
           "event_id": 1772740,
           "event_slug": "tournament/reverb-runback-6-reverb-room/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 11,
+          "num_entrants": 12,
           "type": 1,
           "start_at": 1797465600
         }
@@ -1462,14 +204,14 @@
       "city": "Charlotte",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 8,
       "url": "/tournament/beyond-114",
       "events": [
         {
           "event_id": 1773126,
           "event_slug": "tournament/beyond-114/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 3,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797462000
         },
@@ -1493,14 +235,14 @@
       "city": "Brooklyn",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/game-night-at-dave-and-busters-117",
       "events": [
         {
           "event_id": 1773963,
           "event_slug": "tournament/game-night-at-dave-and-busters-117/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797462000
         },
@@ -1532,14 +274,14 @@
       "city": "Montréal",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 27,
+      "num_attendees": 29,
       "url": "/tournament/footstool-series-93",
       "events": [
         {
           "event_id": 1772004,
           "event_slug": "tournament/footstool-series-93/event/ultimate-singles-6-15pm",
           "event_name": "Ultimate - Singles - 6:15pm",
-          "num_entrants": 27,
+          "num_entrants": 29,
           "type": 1,
           "start_at": 1797462900
         }
@@ -1555,14 +297,14 @@
       "city": "Winnipeg",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 1,
+      "num_attendees": 11,
       "url": "/tournament/a-game-101-dalmations",
       "events": [
         {
           "event_id": 1774674,
           "event_slug": "tournament/a-game-101-dalmations/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 0,
+          "num_entrants": 9,
           "type": 1,
           "start_at": 1797467400
         },
@@ -1586,14 +328,14 @@
       "city": "Cary",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 17,
+      "num_attendees": 21,
       "url": "/tournament/the-buddbuds-local-67-100-pot-bonus",
       "events": [
         {
           "event_id": 1775154,
           "event_slug": "tournament/the-buddbuds-local-67-100-pot-bonus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 17,
+          "num_entrants": 21,
           "type": 1,
           "start_at": 1797463800
         },
@@ -1604,6 +346,52 @@
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797469200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984417,
+      "tournament_slug": "tournament/midweek-melee-dissolver-downtown-4",
+      "tournament_name": "Midweek Melee @ Dissolver Downtown",
+      "start_at": 1797463800,
+      "end_at": 1797474600,
+      "is_online": false,
+      "city": "Asheville",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/midweek-melee-dissolver-downtown-4",
+      "events": [
+        {
+          "event_id": 1775901,
+          "event_slug": "tournament/midweek-melee-dissolver-downtown-4/event/midweek-melee-dissolvr-downtown",
+          "event_name": "Midweek Melee @ Dissolvr Downtown",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797463800
+        }
+      ]
+    },
+    {
+      "tournament_id": 984539,
+      "tournament_slug": "tournament/papus-smashu-4",
+      "tournament_name": "PAPUS SMASHU #4",
+      "start_at": 1797463800,
+      "end_at": 1797534000,
+      "is_online": false,
+      "city": "Ciudad Constitución",
+      "venue_name": "",
+      "country_code": "MX",
+      "num_attendees": 7,
+      "url": "/tournament/papus-smashu-4",
+      "events": [
+        {
+          "event_id": 1776164,
+          "event_slug": "tournament/papus-smashu-4/event/papussmashu",
+          "event_name": "PapusSmashu",
+          "num_entrants": 6,
+          "type": 1,
+          "start_at": 1797634200
         }
       ]
     },
@@ -1639,6 +427,37 @@
       ]
     },
     {
+      "tournament_id": 984386,
+      "tournament_slug": "tournament/starlight-road-141",
+      "tournament_name": "Starlight road #141",
+      "start_at": 1797464700,
+      "end_at": 1797483540,
+      "is_online": false,
+      "city": "Newark",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 9,
+      "url": "/tournament/starlight-road-141",
+      "events": [
+        {
+          "event_id": 1775831,
+          "event_slug": "tournament/starlight-road-141/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 5,
+          "type": 1,
+          "start_at": 1797464700
+        },
+        {
+          "event_id": 1775832,
+          "event_slug": "tournament/starlight-road-141/event/redemptions",
+          "event_name": "Redemptions",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797464700
+        }
+      ]
+    },
+    {
       "tournament_id": 984218,
       "tournament_slug": "tournament/city-view-smash-14",
       "tournament_name": "CITY VIEW SMASH #14",
@@ -1648,14 +467,14 @@
       "city": "Duluth",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/city-view-smash-14",
       "events": [
         {
           "event_id": 1775486,
           "event_slug": "tournament/city-view-smash-14/event/smash-ult-singles",
           "event_name": "SMASH ULT SINGLES",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797469140
         }
@@ -1671,14 +490,14 @@
       "city": "Chicago",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 7,
+      "num_attendees": 20,
       "url": "/tournament/smash-the-hut-20",
       "events": [
         {
           "event_id": 1768499,
           "event_slug": "tournament/smash-the-hut-20/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 7,
+          "num_entrants": 20,
           "type": 1,
           "start_at": 1797465600
         }
@@ -1694,14 +513,14 @@
       "city": "Murfreesboro",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 22,
+      "num_attendees": 24,
       "url": "/tournament/premiere-smash-tournament-92",
       "events": [
         {
           "event_id": 1774007,
           "event_slug": "tournament/premiere-smash-tournament-92/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 22,
+          "num_entrants": 24,
           "type": 1,
           "start_at": 1797465600
         }
@@ -1717,16 +536,109 @@
       "city": "Buford",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 7,
       "url": "/tournament/pao-pao-ramen-rumble-65",
       "events": [
         {
           "event_id": 1774552,
           "event_slug": "tournament/pao-pao-ramen-rumble-65/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1797465600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984548,
+      "tournament_slug": "tournament/maverick-smash-night-85",
+      "tournament_name": "Maverick Smash Night #85",
+      "start_at": 1797465600,
+      "end_at": 1797487140,
+      "is_online": false,
+      "city": "Omaha",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 3,
+      "url": "/tournament/maverick-smash-night-85",
+      "events": [
+        {
+          "event_id": 1776202,
+          "event_slug": "tournament/maverick-smash-night-85/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 3,
+          "type": 1,
+          "start_at": 1797469200
+        },
+        {
+          "event_id": 1776203,
+          "event_slug": "tournament/maverick-smash-night-85/event/timer-battle",
+          "event_name": "Timer Battle",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797467400
+        }
+      ]
+    },
+    {
+      "tournament_id": 984554,
+      "tournament_slug": "tournament/smashvania-265",
+      "tournament_name": "Smashvania #265",
+      "start_at": 1797465600,
+      "end_at": 1797483600,
+      "is_online": false,
+      "city": "Austin",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 2,
+      "url": "/tournament/smashvania-265",
+      "events": [
+        {
+          "event_id": 1776215,
+          "event_slug": "tournament/smashvania-265/event/guppy-bracket",
+          "event_name": "Guppy Bracket",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1798077600
+        },
+        {
+          "event_id": 1776213,
+          "event_slug": "tournament/smashvania-265/event/singles-starts-at-7pm",
+          "event_name": "Singles (Starts at 7pm!)",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797469200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984397,
+      "tournament_slug": "tournament/ultimate-fight-hub-27",
+      "tournament_name": "Ultimate Fight Hub #27",
+      "start_at": 1797466500,
+      "end_at": 1797478200,
+      "is_online": false,
+      "city": "Saugus",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 4,
+      "url": "/tournament/ultimate-fight-hub-27",
+      "events": [
+        {
+          "event_id": 1775856,
+          "event_slug": "tournament/ultimate-fight-hub-27/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 4,
+          "type": 1,
+          "start_at": 1797466500
+        },
+        {
+          "event_id": 1775857,
+          "event_slug": "tournament/ultimate-fight-hub-27/event/ultimate-redemption",
+          "event_name": "Ultimate Redemption",
+          "num_entrants": 3,
+          "type": 1,
+          "start_at": 1797470100
         }
       ]
     },
@@ -1740,14 +652,14 @@
       "city": "Québec",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 2,
+      "num_attendees": 4,
       "url": "/tournament/smashons-au-vachon-212",
       "events": [
         {
           "event_id": 1774464,
           "event_slug": "tournament/smashons-au-vachon-212/event/ultimate-singles-1v1",
           "event_name": "Ultimate Singles - 1v1",
-          "num_entrants": 2,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797467400
         }
@@ -1763,7 +675,7 @@
       "city": "Worcester",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/gambrino-s-gaming-series-21",
       "events": [
         {
@@ -1786,14 +698,14 @@
       "city": "Florissant",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 13,
+      "num_attendees": 27,
       "url": "/tournament/phaze-fusion-94",
       "events": [
         {
           "event_id": 1774856,
           "event_slug": "tournament/phaze-fusion-94/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 13,
+          "num_entrants": 27,
           "type": 1,
           "start_at": 1797467400
         },
@@ -1817,14 +729,14 @@
       "city": "Valley Stream",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 3,
       "url": "/tournament/ultimate-rare-93",
       "events": [
         {
           "event_id": 1775197,
           "event_slug": "tournament/ultimate-rare-93/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797467400
         }
@@ -1840,14 +752,14 @@
       "city": "Ann Arbor",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 8,
       "url": "/tournament/circ-smash-december-2026",
       "events": [
         {
           "event_id": 1775209,
           "event_slug": "tournament/circ-smash-december-2026/event/smash-ultimate-competitive",
           "event_name": "Smash Ultimate (Competitive)",
-          "num_entrants": 6,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797467400
         },
@@ -1879,14 +791,14 @@
       "city": "Yuma",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 6,
       "url": "/tournament/empire-arena-50",
       "events": [
         {
           "event_id": 1775052,
           "event_slug": "tournament/empire-arena-50/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797470100
         },
@@ -1910,14 +822,14 @@
       "city": "Coconut Creek",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 0,
+      "num_attendees": 2,
       "url": "/tournament/the-guild-trials-88",
       "events": [
         {
           "event_id": 1745536,
           "event_slug": "tournament/the-guild-trials-88/event/super-smash-bros-ultimate-singles",
           "event_name": "Super Smash Bros. Ultimate Singles",
-          "num_entrants": 0,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797469200
         }
@@ -1933,14 +845,14 @@
       "city": "San Antonio",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/connected-30",
       "events": [
         {
           "event_id": 1772806,
           "event_slug": "tournament/connected-30/event/ultimate-singles-7pm",
           "event_name": "Ultimate Singles (7PM)",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797469200
         }
@@ -1956,14 +868,14 @@
       "city": "Edinburg",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 9,
       "url": "/tournament/gameon-smash-bros-ultimate-tournament-4",
       "events": [
         {
           "event_id": 1773689,
           "event_slug": "tournament/gameon-smash-bros-ultimate-tournament-4/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 4,
+          "num_entrants": 9,
           "type": 1,
           "start_at": 1797469200
         }
@@ -1979,14 +891,14 @@
       "city": "Chicago",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 6,
       "url": "/tournament/pizza-zone-23",
       "events": [
         {
           "event_id": 1773755,
           "event_slug": "tournament/pizza-zone-23/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797469200
         }
@@ -2002,14 +914,14 @@
       "city": "Juárez",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 3,
+      "num_attendees": 6,
       "url": "/tournament/smash-chill-32",
       "events": [
         {
           "event_id": 1775056,
           "event_slug": "tournament/smash-chill-32/event/smash-chill-singles",
           "event_name": "Smash & Chill Singles",
-          "num_entrants": 3,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797470100
         }
@@ -2025,14 +937,14 @@
       "city": "Wichita",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/legendary-crits-21",
       "events": [
         {
           "event_id": 1775134,
           "event_slug": "tournament/legendary-crits-21/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797472800
         },
@@ -2056,14 +968,14 @@
       "city": "Plano",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 18,
       "url": "/tournament/power-grid-12",
       "events": [
         {
           "event_id": 1775457,
           "event_slug": "tournament/power-grid-12/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 18,
           "type": 1,
           "start_at": 1797472800
         }
@@ -2079,7 +991,7 @@
       "city": "Lynnwood",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 10,
       "url": "/tournament/split-neutral-83",
       "events": [
         {
@@ -2110,14 +1022,14 @@
       "city": "Richmond",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 4,
+      "num_attendees": 12,
       "url": "/tournament/kpur-weekly-149",
       "events": [
         {
           "event_id": 1773978,
           "event_slug": "tournament/kpur-weekly-149/event/smash-ultimate-singles",
           "event_name": "Smash Ultimate Singles",
-          "num_entrants": 4,
+          "num_entrants": 11,
           "type": 1,
           "start_at": 1797472800
         }
@@ -2133,14 +1045,14 @@
       "city": "Cedar City",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/living-room-legends-s1-finale-christmas-2026",
       "events": [
         {
           "event_id": 1773997,
           "event_slug": "tournament/living-room-legends-s1-finale-christmas-2026/event/ult-singles",
           "event_name": "Ult. Singles",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797472800
         }
@@ -2156,14 +1068,14 @@
       "city": "Olympia",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 8,
+      "num_attendees": 12,
       "url": "/tournament/the-retro-collection-december-16th-17th-2026",
       "events": [
         {
           "event_id": 1774772,
           "event_slug": "tournament/the-retro-collection-december-16th-17th-2026/event/ultimate-thursday-269-ultimate-singles-5-bracket-7-00-pm-start-time",
           "event_name": "Ultimate Thursday #269: Ultimate Singles ($5 bracket | 7:00 PM start time)",
-          "num_entrants": 6,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1797562800
         },
@@ -2187,14 +1099,14 @@
       "city": "Eagle Mountain",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 8,
       "url": "/tournament/smashup-biweekly-12-16-27",
       "events": [
         {
           "event_id": 1769081,
           "event_slug": "tournament/smashup-biweekly-12-16-27/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 6,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797474600
         }
@@ -2210,21 +1122,21 @@
       "city": "Irvine",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 0,
+      "num_attendees": 4,
       "url": "/tournament/coopers-irvine-ssbu-weekly-196",
       "events": [
-        {
-          "event_id": 1773751,
-          "event_slug": "tournament/coopers-irvine-ssbu-weekly-196/event/resurrection-bracket-0-2-1-2",
-          "event_name": "Resurrection Bracket - 0-2 / 1-2",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797476400
-        },
         {
           "event_id": 1773750,
           "event_slug": "tournament/coopers-irvine-ssbu-weekly-196/event/ultimate-singles-7pm",
           "event_name": "Ultimate Singles - 7PM",
+          "num_entrants": 4,
+          "type": 1,
+          "start_at": 1797476400
+        },
+        {
+          "event_id": 1773751,
+          "event_slug": "tournament/coopers-irvine-ssbu-weekly-196/event/resurrection-bracket-0-2-1-2",
+          "event_name": "Resurrection Bracket - 0-2 / 1-2",
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797476400
@@ -2241,14 +1153,14 @@
       "city": "Sacramento",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 11,
+      "num_attendees": 21,
       "url": "/tournament/go-elsewhere-10",
       "events": [
         {
           "event_id": 1774463,
           "event_slug": "tournament/go-elsewhere-10/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 11,
+          "num_entrants": 21,
           "type": 1,
           "start_at": 1797476400
         }
@@ -2264,14 +1176,14 @@
       "city": "San Diego",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 7,
+      "num_attendees": 13,
       "url": "/tournament/sd-city-5",
       "events": [
         {
           "event_id": 1775441,
           "event_slug": "tournament/sd-city-5/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 7,
+          "num_entrants": 13,
           "type": 1,
           "start_at": 1797476400
         },
@@ -2279,7 +1191,7 @@
           "event_id": 1775442,
           "event_slug": "tournament/sd-city-5/event/resurrection-bracket",
           "event_name": "Resurrection Bracket",
-          "num_entrants": 0,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797483600
         }
@@ -2295,14 +1207,14 @@
       "city": "Pico Rivera",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 5,
       "url": "/tournament/wild-smash-wednesday-213",
       "events": [
         {
           "event_id": 1772731,
           "event_slug": "tournament/wild-smash-wednesday-213/event/super-smash-bros-ultimate-singles-8-30pm-start",
           "event_name": "Super Smash Bros. Ultimate Singles - 8:30PM START",
-          "num_entrants": 2,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797481860
         },
@@ -2349,14 +1261,14 @@
       "city": "University Center",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 13,
+      "num_attendees": 14,
       "url": "/tournament/smash-throne-19",
       "events": [
         {
           "event_id": 1773010,
           "event_slug": "tournament/smash-throne-19/event/main-ultimate-throne-fight",
           "event_name": "[Main] Ultimate Throne Fight",
-          "num_entrants": 13,
+          "num_entrants": 14,
           "type": 1,
           "start_at": 1797548400
         },
@@ -2388,14 +1300,14 @@
       "city": "Cherry Hill",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 4,
       "url": "/tournament/battle-over-the-bridge-261",
       "events": [
         {
           "event_id": 1774035,
           "event_slug": "tournament/battle-over-the-bridge-261/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 2,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797550200
         },
@@ -2403,7 +1315,7 @@
           "event_id": 1774036,
           "event_slug": "tournament/battle-over-the-bridge-261/event/squad-strike-3v3",
           "event_name": "Squad Strike (3v3)",
-          "num_entrants": 1,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797553800
         }
@@ -2419,14 +1331,14 @@
       "city": "Edgewater",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 20,
+      "num_attendees": 26,
       "url": "/tournament/kmlocal-86-thank-you-2026",
       "events": [
         {
           "event_id": 1774457,
           "event_slug": "tournament/kmlocal-86-thank-you-2026/event/ultimate-singles-100-pot-bonus-7-30-pm-main-event",
           "event_name": "Ultimate Singles [$100 POT BONUS] (7:30 PM Main Event)",
-          "num_entrants": 15,
+          "num_entrants": 20,
           "type": 1,
           "start_at": 1797553800
         },
@@ -2450,14 +1362,14 @@
       "city": "Repentigny",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 18,
+      "num_attendees": 22,
       "url": "/tournament/djdm-cjela-38",
       "events": [
         {
           "event_id": 1766861,
           "event_slug": "tournament/djdm-cjela-38/event/super-smash-bros-ultimate",
           "event_name": "Super Smash Bros Ultimate",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797543000
         }
@@ -2496,14 +1408,14 @@
       "city": "Charlottetown",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 8,
+      "num_attendees": 13,
       "url": "/tournament/charlottetown-sour-spot-44-exor-games-2-0",
       "events": [
         {
           "event_id": 1773950,
           "event_slug": "tournament/charlottetown-sour-spot-44-exor-games-2-0/event/ultimate-singles-6-00-pm",
           "event_name": "Ultimate Singles @ 6:00 PM",
-          "num_entrants": 6,
+          "num_entrants": 11,
           "type": 1,
           "start_at": 1797544800
         }
@@ -2519,14 +1431,14 @@
       "city": "Lafayette",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 5,
       "url": "/tournament/local-of-lafayette-266",
       "events": [
         {
           "event_id": 1775255,
           "event_slug": "tournament/local-of-lafayette-266/event/super-smash-bros-ultimate",
           "event_name": "Super Smash Bros Ultimate",
-          "num_entrants": 1,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797553800
         }
@@ -2573,16 +1485,47 @@
       "city": "Guaynabo",
       "venue_name": "",
       "country_code": "PR",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/smash-kingdom-146",
       "events": [
         {
           "event_id": 1775003,
           "event_slug": "tournament/smash-kingdom-146/event/smash-singles",
           "event_name": "Smash Singles",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797546600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984504,
+      "tournament_slug": "tournament/transcendence-118",
+      "tournament_name": "Transcendence #118",
+      "start_at": 1797546600,
+      "end_at": 1797569940,
+      "is_online": false,
+      "city": "Cedar Grove",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 0,
+      "url": "/tournament/transcendence-118",
+      "events": [
+        {
+          "event_id": 1776091,
+          "event_slug": "tournament/transcendence-118/event/randittos",
+          "event_name": "Randittos",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797546600
+        },
+        {
+          "event_id": 1776089,
+          "event_slug": "tournament/transcendence-118/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797553800
         }
       ]
     },
@@ -2596,14 +1539,14 @@
       "city": "New York",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 10,
       "url": "/tournament/gatcha-smash-ultimate-weekly-4",
       "events": [
         {
           "event_id": 1770866,
           "event_slug": "tournament/gatcha-smash-ultimate-weekly-4/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 6,
+          "num_entrants": 10,
           "type": 1,
           "start_at": 1797548400
         }
@@ -2619,14 +1562,14 @@
       "city": "Santo Domingo",
       "venue_name": "Fight Club",
       "country_code": "DO",
-      "num_attendees": 8,
+      "num_attendees": 13,
       "url": "/tournament/efc-road-to-paraiso-gaming-fest-2027-novatos-y-gatekeeper-3",
       "events": [
         {
           "event_id": 1771510,
           "event_slug": "tournament/efc-road-to-paraiso-gaming-fest-2027-novatos-y-gatekeeper-3/event/novatos-7pm",
           "event_name": "Novatos (7pm)",
-          "num_entrants": 5,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1797548400
         },
@@ -2634,7 +1577,7 @@
           "event_id": 1771511,
           "event_slug": "tournament/efc-road-to-paraiso-gaming-fest-2027-novatos-y-gatekeeper-3/event/gatekeepers-7pm",
           "event_name": "Gatekeepers (7pm)",
-          "num_entrants": 3,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797548400
         }
@@ -2650,14 +1593,14 @@
       "city": "Statesville",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 8,
+      "num_attendees": 9,
       "url": "/tournament/winner-s-circle-81",
       "events": [
         {
           "event_id": 1773159,
           "event_slug": "tournament/winner-s-circle-81/event/smash-ultimate-singles",
           "event_name": "Smash Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797550200
         }
@@ -2673,14 +1616,14 @@
       "city": "Milwaukee",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 5,
       "url": "/tournament/thursday-throwdown-216",
       "events": [
         {
           "event_id": 1773397,
           "event_slug": "tournament/thursday-throwdown-216/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 0,
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1797555600
         }
@@ -2696,14 +1639,14 @@
       "city": "Columbus",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 13,
       "url": "/tournament/smashlan-d-310-hosted-by-game-arena",
       "events": [
         {
           "event_id": 1773587,
           "event_slug": "tournament/smashlan-d-310-hosted-by-game-arena/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 13,
           "type": 1,
           "start_at": 1797552000
         },
@@ -2726,29 +1669,6 @@
       ]
     },
     {
-      "tournament_id": 983610,
-      "tournament_slug": "tournament/einser-mann-4",
-      "tournament_name": "Einser mann",
-      "start_at": 1797548400,
-      "end_at": 1797555600,
-      "is_online": false,
-      "city": "Ciudad de México",
-      "venue_name": "",
-      "country_code": "MX",
-      "num_attendees": 6,
-      "url": "/tournament/einser-mann-4",
-      "events": [
-        {
-          "event_id": 1774171,
-          "event_slug": "tournament/einser-mann-4/event/einser-mann",
-          "event_name": "Einser mann",
-          "num_entrants": 6,
-          "type": 1,
-          "start_at": 1797548400
-        }
-      ]
-    },
-    {
       "tournament_id": 983992,
       "tournament_slug": "tournament/reforged-rebooted-7",
       "tournament_name": "Reforged Rebooted #7",
@@ -2758,14 +1678,14 @@
       "city": "Charleston",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 7,
       "url": "/tournament/reforged-rebooted-7",
       "events": [
         {
           "event_id": 1775008,
           "event_slug": "tournament/reforged-rebooted-7/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1797552000
         },
@@ -2773,7 +1693,30 @@
           "event_id": 1775009,
           "event_slug": "tournament/reforged-rebooted-7/event/squad-strike-stage-morph",
           "event_name": "Squad Strike + Stage Morph",
-          "num_entrants": 4,
+          "num_entrants": 5,
+          "type": 1,
+          "start_at": 1797548400
+        }
+      ]
+    },
+    {
+      "tournament_id": 984378,
+      "tournament_slug": "tournament/sigad-weekly-156",
+      "tournament_name": "Sigad Weekly #156",
+      "start_at": 1797548400,
+      "end_at": 1797562800,
+      "is_online": false,
+      "city": "Xalapa-Enríquez",
+      "venue_name": "",
+      "country_code": "MX",
+      "num_attendees": 0,
+      "url": "/tournament/sigad-weekly-156",
+      "events": [
+        {
+          "event_id": 1775815,
+          "event_slug": "tournament/sigad-weekly-156/event/ultimate-singles",
+          "event_name": "Ultimate Singles...",
+          "num_entrants": 0,
           "type": 1,
           "start_at": 1797548400
         }
@@ -2820,14 +1763,14 @@
       "city": "Tyler",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 2,
       "url": "/tournament/uttyler-smash-weekly-9",
       "events": [
         {
           "event_id": 1734473,
           "event_slug": "tournament/uttyler-smash-weekly-9/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797551940
         }
@@ -2843,14 +1786,14 @@
       "city": "Portage",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 8,
+      "num_attendees": 10,
       "url": "/tournament/return-to-dragon-s-lair-77-and-krampus",
       "events": [
         {
           "event_id": 1774395,
           "event_slug": "tournament/return-to-dragon-s-lair-77-and-krampus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 8,
+          "num_entrants": 10,
           "type": 1,
           "start_at": 1797550200
         }
@@ -2866,7 +1809,7 @@
       "city": "Fargo",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 9,
       "url": "/tournament/thursday-beat-downs-214",
       "events": [
         {
@@ -2889,14 +1832,14 @@
       "city": "West Reading",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 7,
+      "num_attendees": 9,
       "url": "/tournament/symbiote-101-we-will-never-have-zelle",
       "events": [
         {
           "event_id": 1774782,
           "event_slug": "tournament/symbiote-101-we-will-never-have-zelle/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 7,
+          "num_entrants": 9,
           "type": 1,
           "start_at": 1797550800
         },
@@ -2904,7 +1847,7 @@
           "event_id": 1774783,
           "event_slug": "tournament/symbiote-101-we-will-never-have-zelle/event/redemption-bracket",
           "event_name": "Redemption Bracket",
-          "num_entrants": 1,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797550800
         }
@@ -2974,14 +1917,14 @@
       "city": "Richmond",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 11,
       "url": "/tournament/smash-the-answer-114",
       "events": [
         {
           "event_id": 1774663,
           "event_slug": "tournament/smash-the-answer-114/event/smash-the-answer-singles",
           "event_name": "Smash @ The Answer SINGLES",
-          "num_entrants": 5,
+          "num_entrants": 11,
           "type": 1,
           "start_at": 1797552000
         },
@@ -3005,9 +1948,17 @@
       "city": "Richmond",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 0,
+      "num_attendees": 1,
       "url": "/tournament/no-tech-thursday-ntt-29",
       "events": [
+        {
+          "event_id": 1774701,
+          "event_slug": "tournament/no-tech-thursday-ntt-29/event/singles",
+          "event_name": "Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797555600
+        },
         {
           "event_id": 1774702,
           "event_slug": "tournament/no-tech-thursday-ntt-29/event/redemption",
@@ -3015,14 +1966,6 @@
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797552000
-        },
-        {
-          "event_id": 1774701,
-          "event_slug": "tournament/no-tech-thursday-ntt-29/event/singles",
-          "event_name": "Singles",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1797555600
         }
       ]
     },
@@ -3036,14 +1979,14 @@
       "city": "Norwalk",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/reboot-208",
       "events": [
         {
           "event_id": 1775325,
           "event_slug": "tournament/reboot-208/event/singles",
           "event_name": "Singles",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797552000
         }
@@ -3073,6 +2016,114 @@
       ]
     },
     {
+      "tournament_id": 984341,
+      "tournament_slug": "tournament/al-316",
+      "tournament_name": "AL 316",
+      "start_at": 1797552000,
+      "end_at": 1797566400,
+      "is_online": false,
+      "city": "Cincinnati",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/al-316",
+      "events": [
+        {
+          "event_id": 1775737,
+          "event_slug": "tournament/al-316/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797552000
+        }
+      ]
+    },
+    {
+      "tournament_id": 984430,
+      "tournament_slug": "tournament/spartan-smash-21-paid-1",
+      "tournament_name": "Spartan Smash #21 (Paid)",
+      "start_at": 1797552060,
+      "end_at": 1797569880,
+      "is_online": false,
+      "city": "Spartanburg",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 5,
+      "url": "/tournament/spartan-smash-21-paid-1",
+      "events": [
+        {
+          "event_id": 1775936,
+          "event_slug": "tournament/spartan-smash-21-paid-1/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 5,
+          "type": 1,
+          "start_at": 1797552060
+        },
+        {
+          "event_id": 1775937,
+          "event_slug": "tournament/spartan-smash-21-paid-1/event/redemption-bracket",
+          "event_name": "Redemption Bracket",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797555660
+        }
+      ]
+    },
+    {
+      "tournament_id": 984536,
+      "tournament_slug": "tournament/last-level-120",
+      "tournament_name": "Last Level #120",
+      "start_at": 1797552900,
+      "end_at": 1797569940,
+      "is_online": false,
+      "city": "Fenton",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 2,
+      "url": "/tournament/last-level-120",
+      "events": [
+        {
+          "event_id": 1776161,
+          "event_slug": "tournament/last-level-120/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797552900
+        },
+        {
+          "event_id": 1776162,
+          "event_slug": "tournament/last-level-120/event/ams",
+          "event_name": "AMS",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797552900
+        }
+      ]
+    },
+    {
+      "tournament_id": 984487,
+      "tournament_slug": "tournament/dragon-s-lair-169",
+      "tournament_name": "Dragon’s Lair 169",
+      "start_at": 1797553200,
+      "end_at": 1797569940,
+      "is_online": false,
+      "city": "Fort Myers",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 4,
+      "url": "/tournament/dragon-s-lair-169",
+      "events": [
+        {
+          "event_id": 1776059,
+          "event_slug": "tournament/dragon-s-lair-169/event/smash-ultimate-singles",
+          "event_name": "Smash Ultimate Singles",
+          "num_entrants": 4,
+          "type": 1,
+          "start_at": 1797553200
+        }
+      ]
+    },
+    {
       "tournament_id": 984091,
       "tournament_slug": "tournament/uark-175",
       "tournament_name": "UARK #175",
@@ -3082,16 +2133,39 @@
       "city": "Fayetteville",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 2,
       "url": "/tournament/uark-175",
       "events": [
         {
           "event_id": 1775218,
           "event_slug": "tournament/uark-175/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797553800
+        }
+      ]
+    },
+    {
+      "tournament_id": 984502,
+      "tournament_slug": "tournament/see-you-in-grands-263-first-time-entrants-enter-free",
+      "tournament_name": "See You in Grands #263 (FIRST TIME ENTRANTS ENTER FREE)",
+      "start_at": 1797553800,
+      "end_at": 1797568200,
+      "is_online": false,
+      "city": "Shreveport",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 3,
+      "url": "/tournament/see-you-in-grands-263-first-time-entrants-enter-free",
+      "events": [
+        {
+          "event_id": 1776086,
+          "event_slug": "tournament/see-you-in-grands-263-first-time-entrants-enter-free/event/smash-ultimate-singles",
+          "event_name": "Smash Ultimate Singles",
+          "num_entrants": 3,
+          "type": 1,
+          "start_at": 1797555600
         }
       ]
     },
@@ -3159,14 +2233,14 @@
       "city": "Norco",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 30,
+      "num_attendees": 39,
       "url": "/tournament/norco-smashdown-at-jingletown-december-2026",
       "events": [
         {
           "event_id": 1766066,
           "event_slug": "tournament/norco-smashdown-at-jingletown-december-2026/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 30,
+          "num_entrants": 39,
           "type": 1,
           "start_at": 1797555600
         }
@@ -3213,14 +2287,14 @@
       "city": "Atlanta",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 9,
       "url": "/tournament/4o4-by-sh33rz-weekly-smash-128",
       "events": [
         {
           "event_id": 1774994,
           "event_slug": "tournament/4o4-by-sh33rz-weekly-smash-128/event/singles-8pm",
           "event_name": "Singles 8pm",
-          "num_entrants": 6,
+          "num_entrants": 9,
           "type": 1,
           "start_at": 1797555600
         },
@@ -3228,7 +2302,7 @@
           "event_id": 1774995,
           "event_slug": "tournament/4o4-by-sh33rz-weekly-smash-128/event/redemption-bracket",
           "event_name": "Redemption Bracket",
-          "num_entrants": 1,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1797474600
         }
@@ -3244,14 +2318,37 @@
       "city": "Bozeman",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 7,
+      "num_attendees": 6,
       "url": "/tournament/wizard-s-foot-242",
       "events": [
         {
           "event_id": 1775567,
           "event_slug": "tournament/wizard-s-foot-242/event/smash-ultimate-singles",
           "event_name": "Smash Ultimate Singles",
-          "num_entrants": 7,
+          "num_entrants": 6,
+          "type": 1,
+          "start_at": 1797555600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984431,
+      "tournament_slug": "tournament/smash-tnlg-104",
+      "tournament_name": "Smash @ TNLG 104",
+      "start_at": 1797555600,
+      "end_at": 1797566400,
+      "is_online": false,
+      "city": "Nashville",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 5,
+      "url": "/tournament/smash-tnlg-104",
+      "events": [
+        {
+          "event_id": 1775940,
+          "event_slug": "tournament/smash-tnlg-104/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797555600
         }
@@ -3267,14 +2364,14 @@
       "city": "Sparks",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 11,
+      "num_attendees": 13,
       "url": "/tournament/breaking-news-13-secret-santa-edition",
       "events": [
         {
           "event_id": 1771184,
           "event_slug": "tournament/breaking-news-13-secret-santa-edition/event/singles",
           "event_name": "Singles",
-          "num_entrants": 9,
+          "num_entrants": 11,
           "type": 1,
           "start_at": 1797561900
         }
@@ -3352,16 +2449,39 @@
       "city": "Tijuana",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 0,
+      "num_attendees": 3,
       "url": "/tournament/posada-tds-2026",
       "events": [
         {
           "event_id": 1775503,
           "event_slug": "tournament/posada-tds-2026/event/singles",
           "event_name": "Singles",
-          "num_entrants": 0,
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1798164000
+        }
+      ]
+    },
+    {
+      "tournament_id": 984500,
+      "tournament_slug": "tournament/training-room-thursdays-246-pot-of-greed",
+      "tournament_name": "Training Room Thursdays #246: Pot of Greed",
+      "start_at": 1797559200,
+      "end_at": 1797570000,
+      "is_online": false,
+      "city": "Albuquerque",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 4,
+      "url": "/tournament/training-room-thursdays-246-pot-of-greed",
+      "events": [
+        {
+          "event_id": 1776084,
+          "event_slug": "tournament/training-room-thursdays-246-pot-of-greed/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 4,
+          "type": 1,
+          "start_at": 1797559200
         }
       ]
     },
@@ -3421,14 +2541,14 @@
       "city": "Tijuana",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 7,
+      "num_attendees": 10,
       "url": "/tournament/cobash-word-ultimate-2-1",
       "events": [
         {
           "event_id": 1764094,
           "event_slug": "tournament/cobash-word-ultimate-2-1/event/tourney-cobach-bachilleratos-2",
           "event_name": "Tourney Cobach Bachilleratos 2",
-          "num_entrants": 7,
+          "num_entrants": 10,
           "type": 1,
           "start_at": 1797613200
         }
@@ -3444,14 +2564,14 @@
       "city": "Cuauhtémoc",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 6,
+      "num_attendees": 8,
       "url": "/tournament/rising-up-31-din-mica-para-principiantes-en-frikiplaza",
       "events": [
         {
           "event_id": 1768128,
           "event_slug": "tournament/rising-up-31-din-mica-para-principiantes-en-frikiplaza/event/rising-up-31",
           "event_name": "Rising Up #31",
-          "num_entrants": 6,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797620400
         },
@@ -3475,22 +2595,14 @@
       "city": "Culiacán Rosales",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 4,
+      "num_attendees": 7,
       "url": "/tournament/battle-for-the-throne-88-satsujin-kousatsu-zen",
       "events": [
         {
           "event_id": 1774325,
           "event_slug": "tournament/battle-for-the-throne-88-satsujin-kousatsu-zen/event/ultimate-singles-nintendo-switch-1",
           "event_name": "Ultimate Singles (Nintendo Switch 1)",
-          "num_entrants": 3,
-          "type": 1,
-          "start_at": 1797706800
-        },
-        {
-          "event_id": 1774326,
-          "event_slug": "tournament/battle-for-the-throne-88-satsujin-kousatsu-zen/event/amateur-bracket-nintendo-switch-1",
-          "event_name": "Amateur Bracket (Nintendo Switch 1)",
-          "num_entrants": 0,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797706800
         }
@@ -3506,14 +2618,14 @@
       "city": "Blackfalds",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 7,
+      "num_attendees": 8,
       "url": "/tournament/blackfalds-oasis-smash-17-last-of-year",
       "events": [
         {
           "event_id": 1774998,
           "event_slug": "tournament/blackfalds-oasis-smash-17-last-of-year/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 7,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797627600
         }
@@ -3614,13 +2726,13 @@
       "city": "Fredericton",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 0,
+      "num_attendees": 3,
       "url": "/tournament/green-door-smash-224-1",
       "events": [
         {
           "event_id": 1775560,
-          "event_slug": "tournament/green-door-smash-224-1/event/ultimate-singles",
-          "event_name": "Ultimate Singles",
+          "event_slug": "tournament/green-door-smash-224-1/event/squad-strike",
+          "event_name": "Squad Strike",
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797631200
@@ -3663,6 +2775,29 @@
           "num_entrants": 0,
           "type": 1,
           "start_at": 1797640200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984448,
+      "tournament_slug": "tournament/ann-arbor-arena-175",
+      "tournament_name": "Ann Arbor Arena #175",
+      "start_at": 1797631200,
+      "end_at": 1797656340,
+      "is_online": false,
+      "city": "Ann Arbor",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/ann-arbor-arena-175",
+      "events": [
+        {
+          "event_id": 1775981,
+          "event_slug": "tournament/ann-arbor-arena-175/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797634800
         }
       ]
     },
@@ -3730,7 +2865,7 @@
       "city": "Toronto",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 35,
+      "num_attendees": 40,
       "url": "/tournament/st-george-scramble-110",
       "events": [
         {
@@ -3745,7 +2880,7 @@
           "event_id": 1774615,
           "event_slug": "tournament/st-george-scramble-110/event/ultimate-singles-waitlist",
           "event_name": "Ultimate Singles Waitlist",
-          "num_entrants": 3,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797634800
         }
@@ -3775,6 +2910,37 @@
       ]
     },
     {
+      "tournament_id": 984575,
+      "tournament_slug": "tournament/ace-smash-167",
+      "tournament_name": "ACE Smash #167",
+      "start_at": 1797634800,
+      "end_at": 1797652800,
+      "is_online": false,
+      "city": "Ottawa",
+      "venue_name": "",
+      "country_code": "CA",
+      "num_attendees": 0,
+      "url": "/tournament/ace-smash-167",
+      "events": [
+        {
+          "event_id": 1776246,
+          "event_slug": "tournament/ace-smash-167/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797638400
+        },
+        {
+          "event_id": 1776247,
+          "event_slug": "tournament/ace-smash-167/event/ultimate-amateur-bracket",
+          "event_name": "Ultimate Amateur Bracket",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797643800
+        }
+      ]
+    },
+    {
       "tournament_id": 977298,
       "tournament_slug": "tournament/smash-bro-showdown",
       "tournament_name": "Smash Bro Showdown",
@@ -3784,14 +2950,14 @@
       "city": "Saint Charles",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 10,
+      "num_attendees": 12,
       "url": "/tournament/smash-bro-showdown",
       "events": [
         {
           "event_id": 1762179,
           "event_slug": "tournament/smash-bro-showdown/event/round-robin-play-double-elim-bracket-after-seeding",
           "event_name": "Round Robin Play - Double Elim Bracket after seeding",
-          "num_entrants": 10,
+          "num_entrants": 12,
           "type": 1,
           "start_at": 1797636600
         }
@@ -3807,14 +2973,14 @@
       "city": "Lethbridge",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 6,
+      "num_attendees": 7,
       "url": "/tournament/bridge-weeklies-season-19-week-15",
       "events": [
         {
           "event_id": 1770009,
           "event_slug": "tournament/bridge-weeklies-season-19-week-15/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 6,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1797640200
         },
@@ -3869,7 +3035,7 @@
       "city": "Horseheads",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/top-tiers-12",
       "events": [
         {
@@ -3877,6 +3043,29 @@
           "event_slug": "tournament/top-tiers-12/event/ultimate-singles",
           "event_name": "Ultimate Singles",
           "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797636600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984567,
+      "tournament_slug": "tournament/hold-the-fort-129",
+      "tournament_name": "Hold The Fort #129",
+      "start_at": 1797636600,
+      "end_at": 1797656400,
+      "is_online": false,
+      "city": "Fort McMurray",
+      "venue_name": "",
+      "country_code": "CA",
+      "num_attendees": 3,
+      "url": "/tournament/hold-the-fort-129",
+      "events": [
+        {
+          "event_id": 1776234,
+          "event_slug": "tournament/hold-the-fort-129/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797636600
         }
@@ -3892,14 +3081,14 @@
       "city": "Heroica Puebla de Zaragoza",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 24,
+      "num_attendees": 31,
       "url": "/tournament/primera-navidad-en-ksn",
       "events": [
         {
           "event_id": 1763907,
           "event_slug": "tournament/primera-navidad-en-ksn/event/kitsune-round-house",
           "event_name": "Kitsune Round House!",
-          "num_entrants": 24,
+          "num_entrants": 31,
           "type": 1,
           "start_at": 1797636660
         }
@@ -3915,14 +3104,14 @@
       "city": "Frederick",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 20,
+      "num_attendees": 23,
       "url": "/tournament/flew-the-coop-5",
       "events": [
         {
           "event_id": 1768242,
           "event_slug": "tournament/flew-the-coop-5/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 20,
+          "num_entrants": 23,
           "type": 1,
           "start_at": 1798243200
         }
@@ -3938,14 +3127,14 @@
       "city": "Guttenberg",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 79,
+      "num_attendees": 90,
       "url": "/tournament/stargate-fin",
       "events": [
         {
           "event_id": 1772722,
           "event_slug": "tournament/stargate-fin/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 73,
+          "num_entrants": 84,
           "type": 1,
           "start_at": 1797641100
         },
@@ -3969,14 +3158,14 @@
       "city": "Fort Wayne",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 9,
+      "num_attendees": 15,
       "url": "/tournament/tusk-till-dawn-s6-ep-100-150-pot-bonus",
       "events": [
         {
           "event_id": 1773199,
           "event_slug": "tournament/tusk-till-dawn-s6-ep-100-150-pot-bonus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 9,
+          "num_entrants": 15,
           "type": 1,
           "start_at": 1797638400
         }
@@ -4069,14 +3258,14 @@
       "city": "New Orleans",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 5,
       "url": "/tournament/nola-smash-weekly-420",
       "events": [
         {
           "event_id": 1773667,
           "event_slug": "tournament/nola-smash-weekly-420/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 2,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797640200
         }
@@ -4123,14 +3312,14 @@
       "city": "Little Rock",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 5,
       "url": "/tournament/ualr-iliad-smash-110",
       "events": [
         {
           "event_id": 1775234,
           "event_slug": "tournament/ualr-iliad-smash-110/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 4,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797640200
         }
@@ -4146,14 +3335,14 @@
       "city": "Tampico",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 1,
+      "num_attendees": 4,
       "url": "/tournament/rayenari-ssbu-220",
       "events": [
         {
           "event_id": 1768560,
           "event_slug": "tournament/rayenari-ssbu-220/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797642000
         }
@@ -4183,6 +3372,60 @@
       ]
     },
     {
+      "tournament_id": 984373,
+      "tournament_slug": "tournament/la-alpaca-merry-christsmash",
+      "tournament_name": "La Alpaca Merry ChristSmash",
+      "start_at": 1797642000,
+      "end_at": 1797663300,
+      "is_online": false,
+      "city": "Ciudad Obregón",
+      "venue_name": "",
+      "country_code": "MX",
+      "num_attendees": 2,
+      "url": "/tournament/la-alpaca-merry-christsmash",
+      "events": [
+        {
+          "event_id": 1775808,
+          "event_slug": "tournament/la-alpaca-merry-christsmash/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797642000
+        }
+      ]
+    },
+    {
+      "tournament_id": 984408,
+      "tournament_slug": "tournament/run-it-back-102-1",
+      "tournament_name": "Run it Back #102",
+      "start_at": 1797643800,
+      "end_at": 1797643860,
+      "is_online": false,
+      "city": "Houston",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 2,
+      "url": "/tournament/run-it-back-102-1",
+      "events": [
+        {
+          "event_id": 1775872,
+          "event_slug": "tournament/run-it-back-102-1/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797643800
+        },
+        {
+          "event_id": 1775873,
+          "event_slug": "tournament/run-it-back-102-1/event/redemption",
+          "event_name": "REDEMPTION",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797643800
+        }
+      ]
+    },
+    {
       "tournament_id": 984132,
       "tournament_slug": "tournament/the-super-smashbowl-75",
       "tournament_name": "The Super SmashBowl #75",
@@ -4192,7 +3435,7 @@
       "city": "Lynnwood",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 2,
       "url": "/tournament/the-super-smashbowl-75",
       "events": [
         {
@@ -4246,14 +3489,14 @@
       "city": "",
       "venue_name": "kin",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 6,
       "url": "/tournament/revival-of-kin-296",
       "events": [
         {
           "event_id": 1771254,
           "event_slug": "tournament/revival-of-kin-296/event/ultimate-singles-7-30pm",
           "event_name": "Ultimate Singles @ 7:30pm",
-          "num_entrants": 4,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797651060
         }
@@ -4269,14 +3512,14 @@
       "city": "Union City",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 9,
+      "num_attendees": 10,
       "url": "/tournament/nexus-3-friday-december-18th",
       "events": [
         {
           "event_id": 1756204,
           "event_slug": "tournament/nexus-3-friday-december-18th/event/ssbu-7-30pm",
           "event_name": "SSBU @ 7:30PM",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797651000
         }
@@ -4292,14 +3535,14 @@
       "city": "South Portland",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 75,
+      "num_attendees": 81,
       "url": "/tournament/final-warning-holiday-episode",
       "events": [
         {
           "event_id": 1752888,
           "event_slug": "tournament/final-warning-holiday-episode/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 45,
+          "num_entrants": 48,
           "type": 1,
           "start_at": 1797714000
         },
@@ -4307,7 +3550,7 @@
           "event_id": 1752890,
           "event_slug": "tournament/final-warning-holiday-episode/event/ultimate-white-elephant-bracket",
           "event_name": "Ultimate White Elephant Bracket",
-          "num_entrants": 36,
+          "num_entrants": 40,
           "type": 1,
           "start_at": 1797710400
         },
@@ -4315,7 +3558,7 @@
           "event_id": 1766475,
           "event_slug": "tournament/final-warning-holiday-episode/event/comp-casual-squad-strike",
           "event_name": "Comp-Casual Squad Strike",
-          "num_entrants": 15,
+          "num_entrants": 20,
           "type": 1,
           "start_at": 1797719400
         }
@@ -4354,14 +3597,14 @@
       "city": "Southfield",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 133,
+      "num_attendees": 136,
       "url": "/tournament/arcadian-beyond-tourney-s-end-misu-arcadian-6",
       "events": [
         {
           "event_id": 1711780,
           "event_slug": "tournament/arcadian-beyond-tourney-s-end-misu-arcadian-6/event/smash-ultimate-singles",
           "event_name": "Smash Ultimate Singles",
-          "num_entrants": 130,
+          "num_entrants": 133,
           "type": 1,
           "start_at": 1797692400
         },
@@ -4408,14 +3651,14 @@
       "city": "Aguascalientes",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 48,
+      "num_attendees": 50,
       "url": "/tournament/posada-suba-1-break-to-he",
       "events": [
         {
           "event_id": 1765985,
           "event_slug": "tournament/posada-suba-1-break-to-he/event/singles-christmas",
           "event_name": "Singles Christmas",
-          "num_entrants": 46,
+          "num_entrants": 48,
           "type": 1,
           "start_at": 1797706800
         },
@@ -4423,7 +3666,7 @@
           "event_id": 1765987,
           "event_slug": "tournament/posada-suba-1-break-to-he/event/ice-climbers-dittos",
           "event_name": "Ice Climbers Dittos",
-          "num_entrants": 13,
+          "num_entrants": 14,
           "type": 1,
           "start_at": 1797696000
         }
@@ -4439,14 +3682,14 @@
       "city": "Columbia",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/2026-crumble-rumble",
       "events": [
         {
           "event_id": 1775024,
           "event_slug": "tournament/2026-crumble-rumble/event/crumble-rumble-singles",
           "event_name": "Crumble Rumble Singles",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797694200
         },
@@ -4480,6 +3723,14 @@
           "num_entrants": 9,
           "type": 1,
           "start_at": 1797691500
+        },
+        {
+          "event_id": 1775964,
+          "event_slug": "tournament/aim-to-smash-holiday-bash/event/ultimate-redemption-bracket",
+          "event_name": "Ultimate Redemption Bracket",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797696000
         }
       ]
     },
@@ -4493,14 +3744,14 @@
       "city": "Winnipeg",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 31,
+      "num_attendees": 35,
       "url": "/tournament/skullspace-smash-series-75-the-arcadian-2",
       "events": [
         {
           "event_id": 1728426,
           "event_slug": "tournament/skullspace-smash-series-75-the-arcadian-2/event/balanced-doubles",
           "event_name": "Balanced Doubles",
-          "num_entrants": 26,
+          "num_entrants": 32,
           "type": 1,
           "start_at": 1797699600
         },
@@ -4508,7 +3759,7 @@
           "event_id": 1728425,
           "event_slug": "tournament/skullspace-smash-series-75-the-arcadian-2/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 25,
+          "num_entrants": 27,
           "type": 1,
           "start_at": 1797706800
         }
@@ -4524,14 +3775,14 @@
       "city": "Stafford",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 79,
+      "num_attendees": 89,
       "url": "/tournament/mdva-ultimate-arcadian-winter-2026-va-edition",
       "events": [
         {
           "event_id": 1734605,
           "event_slug": "tournament/mdva-ultimate-arcadian-winter-2026-va-edition/event/arcadian-ultimate-singles",
           "event_name": "Arcadian Ultimate Singles",
-          "num_entrants": 76,
+          "num_entrants": 87,
           "type": 1,
           "start_at": 1797706800
         },
@@ -4555,14 +3806,14 @@
       "city": "Piedras Negras",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 66,
+      "num_attendees": 73,
       "url": "/tournament/smash-phoenix-posada-navide-a-2026",
       "events": [
         {
           "event_id": 1742098,
           "event_slug": "tournament/smash-phoenix-posada-navide-a-2026/event/ultimate-singles",
           "event_name": "Ultimate Singles 🏆",
-          "num_entrants": 63,
+          "num_entrants": 71,
           "type": 1,
           "start_at": 1797696000
         }
@@ -4578,14 +3829,14 @@
       "city": "Saint Paul",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 33,
+      "num_attendees": 36,
       "url": "/tournament/a-holly-jolly-igfmas-3-how-the-bighead-stole-weirdmas",
       "events": [
         {
           "event_id": 1746971,
           "event_slug": "tournament/a-holly-jolly-igfmas-3-how-the-bighead-stole-weirdmas/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 23,
+          "num_entrants": 25,
           "type": 1,
           "start_at": 1797710400
         }
@@ -4601,14 +3852,14 @@
       "city": "Ciudad de México",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 36,
+      "num_attendees": 42,
       "url": "/tournament/posada-reset-2026",
       "events": [
         {
           "event_id": 1761952,
           "event_slug": "tournament/posada-reset-2026/event/smash-ultimate-singles-en-la-posada",
           "event_name": "SMASH ULTIMATE SINGLES EN LA POSADA",
-          "num_entrants": 33,
+          "num_entrants": 40,
           "type": 1,
           "start_at": 1797706800
         }
@@ -4624,14 +3875,14 @@
       "city": "Charlotte",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 26,
+      "num_attendees": 27,
       "url": "/tournament/kevmas-2026",
       "events": [
         {
           "event_id": 1764513,
           "event_slug": "tournament/kevmas-2026/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 22,
+          "num_entrants": 24,
           "type": 1,
           "start_at": 1797712200
         },
@@ -4701,14 +3952,14 @@
       "city": "Lindale",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 13,
+      "num_attendees": 14,
       "url": "/tournament/real-big-boy-smash-tournament-13-christmastime-is-here-again",
       "events": [
         {
           "event_id": 1762761,
           "event_slug": "tournament/real-big-boy-smash-tournament-13-christmastime-is-here-again/event/ultimate",
           "event_name": "Ultimate",
-          "num_entrants": 11,
+          "num_entrants": 12,
           "type": 1,
           "start_at": 1797706800
         },
@@ -4755,7 +4006,7 @@
       "city": "Saskatoon",
       "venue_name": "Travelodge Hotel - Delta and Concorde Rooms",
       "country_code": "CA",
-      "num_attendees": 8,
+      "num_attendees": 9,
       "url": "/tournament/smashkatoon-113-hoppe-holidays",
       "events": [
         {
@@ -4801,14 +4052,14 @@
       "city": "Springfield",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 13,
+      "num_attendees": 15,
       "url": "/tournament/a-very-dudly-christmas-100-pot-bonus",
       "events": [
         {
           "event_id": 1772669,
           "event_slug": "tournament/a-very-dudly-christmas-100-pot-bonus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 12,
+          "num_entrants": 13,
           "type": 1,
           "start_at": 1797701400
         }
@@ -4847,16 +4098,39 @@
       "city": "Albuquerque",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 10,
       "url": "/tournament/reading-room-rumble-central-and-unser-library-26",
       "events": [
         {
           "event_id": 1775468,
           "event_slug": "tournament/reading-room-rumble-central-and-unser-library-26/event/super-smash-bros-ultimate-1v1",
           "event_name": "Super Smash Bros Ultimate 1v1",
-          "num_entrants": 4,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797714000
+        }
+      ]
+    },
+    {
+      "tournament_id": 984468,
+      "tournament_slug": "tournament/tercer-imperio-smash-4",
+      "tournament_name": "Tercer Imperio Smash 4",
+      "start_at": 1797703200,
+      "end_at": 1797735600,
+      "is_online": false,
+      "city": "San Luis Potosí",
+      "venue_name": "",
+      "country_code": "MX",
+      "num_attendees": 1,
+      "url": "/tournament/tercer-imperio-smash-4",
+      "events": [
+        {
+          "event_id": 1776117,
+          "event_slug": "tournament/tercer-imperio-smash-4/event/ultoimate-singles",
+          "event_name": "Ultoimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797703200
         }
       ]
     },
@@ -4901,14 +4175,14 @@
       "city": "Edmonton",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 98,
+      "num_attendees": 100,
       "url": "/tournament/the-alberta-smash-christmas-party-2026",
       "events": [
         {
           "event_id": 1724065,
           "event_slug": "tournament/the-alberta-smash-christmas-party-2026/event/pre-dinner-bracket-ultimate",
           "event_name": "Pre-Dinner Bracket - Ultimate",
-          "num_entrants": 71,
+          "num_entrants": 73,
           "type": 1,
           "start_at": 1797710400
         },
@@ -4932,14 +4206,14 @@
       "city": "Saugus",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 50,
+      "num_attendees": 49,
       "url": "/tournament/square-one-scramble-2",
       "events": [
         {
           "event_id": 1724957,
           "event_slug": "tournament/square-one-scramble-2/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 50,
+          "num_entrants": 48,
           "type": 1,
           "start_at": 1797715800
         }
@@ -4986,14 +4260,14 @@
       "city": "San José",
       "venue_name": "",
       "country_code": "CR",
-      "num_attendees": 2,
+      "num_attendees": 4,
       "url": "/tournament/kuri-fest-2026",
       "events": [
         {
           "event_id": 1753844,
           "event_slug": "tournament/kuri-fest-2026/event/torneo-1v1-s-bado",
           "event_name": "Torneo 1v1 - SÁBADO",
-          "num_entrants": 2,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797706800
         },
@@ -5001,7 +4275,7 @@
           "event_id": 1753845,
           "event_slug": "tournament/kuri-fest-2026/event/torneo-1v1-domingo",
           "event_name": "Torneo 1v1 - DOMINGO",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797793200
         }
@@ -5017,14 +4291,14 @@
       "city": "Edgerton",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 14,
+      "num_attendees": 15,
       "url": "/tournament/the-scoop-36",
       "events": [
         {
           "event_id": 1760823,
           "event_slug": "tournament/the-scoop-36/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 14,
+          "num_entrants": 15,
           "type": 1,
           "start_at": 1797714000
         }
@@ -5063,7 +4337,7 @@
       "city": "Savannah",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 7,
       "url": "/tournament/what-would-jesus-press",
       "events": [
         {
@@ -5086,14 +4360,37 @@
       "city": "San Pedro Sula",
       "venue_name": "",
       "country_code": "HN",
-      "num_attendees": 5,
+      "num_attendees": 8,
       "url": "/tournament/honduras-summit-2026-lcq",
       "events": [
         {
           "event_id": 1773188,
           "event_slug": "tournament/honduras-summit-2026-lcq/event/smash-ultimate-1v1",
           "event_name": "Smash Ultimate 1v1",
-          "num_entrants": 5,
+          "num_entrants": 8,
+          "type": 1,
+          "start_at": 1797706800
+        }
+      ]
+    },
+    {
+      "tournament_id": 984435,
+      "tournament_slug": "tournament/ascend-to-the-throne-2-real-arcadian-2",
+      "tournament_name": "Ascend To The Throne #2: Real Arcadian",
+      "start_at": 1797706800,
+      "end_at": 1797749940,
+      "is_online": false,
+      "city": "Culiacán Rosales",
+      "venue_name": "",
+      "country_code": "MX",
+      "num_attendees": 1,
+      "url": "/tournament/ascend-to-the-throne-2-real-arcadian-2",
+      "events": [
+        {
+          "event_id": 1775948,
+          "event_slug": "tournament/ascend-to-the-throne-2-real-arcadian-2/event/ultimate-singles-nintendo-switch-1",
+          "event_name": "Ultimate Singles (Nintendo Switch 1)",
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1797706800
         }
@@ -5109,14 +4406,14 @@
       "city": "Salem",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 1,
+      "num_attendees": 4,
       "url": "/tournament/ssf-saturday-december-19th-2026",
       "events": [
         {
           "event_id": 1770120,
           "event_slug": "tournament/ssf-saturday-december-19th-2026/event/super-smash-bros-ultimate",
           "event_name": "Super Smash Bros. Ultimate",
-          "num_entrants": 0,
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1797710400
         }
@@ -5132,14 +4429,14 @@
       "city": "Sterling",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 7,
+      "num_attendees": 8,
       "url": "/tournament/frame-advantage-35",
       "events": [
         {
           "event_id": 1774848,
           "event_slug": "tournament/frame-advantage-35/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 7,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1800747000
         },
@@ -5254,6 +4551,29 @@
       ]
     },
     {
+      "tournament_id": 984550,
+      "tournament_slug": "tournament/smash-panam-s-x-mas-party-2026",
+      "tournament_name": "Smash Panamá's X-mas Party 2026",
+      "start_at": 1797710400,
+      "end_at": 1797742740,
+      "is_online": false,
+      "city": "Panamá",
+      "venue_name": "",
+      "country_code": "PA",
+      "num_attendees": 0,
+      "url": "/tournament/smash-panam-s-x-mas-party-2026",
+      "events": [
+        {
+          "event_id": 1776205,
+          "event_slug": "tournament/smash-panam-s-x-mas-party-2026/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797710400
+        }
+      ]
+    },
+    {
       "tournament_id": 982978,
       "tournament_slug": "tournament/try-hards-2026-year-end",
       "tournament_name": "TRY-HARDS 2026 YEAR-END",
@@ -5263,14 +4583,14 @@
       "city": "Los Angeles",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 6,
+      "num_attendees": 12,
       "url": "/tournament/try-hards-2026-year-end",
       "events": [
         {
           "event_id": 1772912,
           "event_slug": "tournament/try-hards-2026-year-end/event/singles",
           "event_name": "Singles",
-          "num_entrants": 6,
+          "num_entrants": 12,
           "type": 1,
           "start_at": 1797730200
         }
@@ -5286,14 +4606,14 @@
       "city": "San Juan",
       "venue_name": "",
       "country_code": "PR",
-      "num_attendees": 20,
+      "num_attendees": 21,
       "url": "/tournament/el-bohio-de-bdaly-10",
       "events": [
         {
           "event_id": 1765260,
           "event_slug": "tournament/el-bohio-de-bdaly-10/event/el-bohio-s-singles-bracket",
           "event_name": "El Bohio's Singles Bracket",
-          "num_entrants": 20,
+          "num_entrants": 21,
           "type": 1,
           "start_at": 1797717600
         },
@@ -5317,14 +4637,14 @@
       "city": "Ridgecrest",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 5,
+      "num_attendees": 6,
       "url": "/tournament/ridgecrest-rumble-11",
       "events": [
         {
           "event_id": 1766503,
           "event_slug": "tournament/ridgecrest-rumble-11/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 5,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797719400
         }
@@ -5394,24 +4714,47 @@
     },
     {
       "tournament_id": 983351,
-      "tournament_slug": "tournament/posada-la-grieta-2027",
-      "tournament_name": "Posada La Grieta 2027",
+      "tournament_slug": "tournament/posada-la-grieta-2026",
+      "tournament_name": "Posada La Grieta 2026",
       "start_at": 1797714000,
       "end_at": 1797739200,
       "is_online": false,
       "city": "San Nicolás de los Garza",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 13,
-      "url": "/tournament/posada-la-grieta-2027",
+      "num_attendees": 21,
+      "url": "/tournament/posada-la-grieta-2026",
       "events": [
         {
           "event_id": 1773635,
-          "event_slug": "tournament/posada-la-grieta-2027/event/battle-rift-singles",
+          "event_slug": "tournament/posada-la-grieta-2026/event/battle-rift-singles",
           "event_name": "Battle Rift Singles",
-          "num_entrants": 13,
+          "num_entrants": 21,
           "type": 1,
           "start_at": 1797724200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984434,
+      "tournament_slug": "tournament/ascend-to-the-throne-2",
+      "tournament_name": "Ascend To The Throne #2",
+      "start_at": 1797714000,
+      "end_at": 1797749940,
+      "is_online": false,
+      "city": "Culiacán Rosales",
+      "venue_name": "",
+      "country_code": "MX",
+      "num_attendees": 0,
+      "url": "/tournament/ascend-to-the-throne-2",
+      "events": [
+        {
+          "event_id": 1775946,
+          "event_slug": "tournament/ascend-to-the-throne-2/event/amateur-bracket",
+          "event_name": "Amateur Bracket",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797714000
         }
       ]
     },
@@ -5471,14 +4814,14 @@
       "city": "San Luis Obispo",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 27,
+      "num_attendees": 32,
       "url": "/tournament/lra-start-36-ba-start-arcade-and-taproom",
       "events": [
         {
           "event_id": 1767949,
           "event_slug": "tournament/lra-start-36-ba-start-arcade-and-taproom/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 6,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797719400
         }
@@ -5494,14 +4837,14 @@
       "city": "Worthington",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 16,
+      "num_attendees": 14,
       "url": "/tournament/weekend-at-wo-town",
       "events": [
         {
           "event_id": 1765459,
           "event_slug": "tournament/weekend-at-wo-town/event/smash-ult-singles",
           "event_name": "Smash Ult singles",
-          "num_entrants": 16,
+          "num_entrants": 14,
           "type": 1,
           "start_at": 1797719400
         },
@@ -5564,14 +4907,14 @@
       "city": "Cabo San Lucas",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 17,
+      "num_attendees": 20,
       "url": "/tournament/puerto-para-so-gaming-baja-sur-11",
       "events": [
         {
           "event_id": 1771841,
           "event_slug": "tournament/puerto-para-so-gaming-baja-sur-11/event/ultimate-rank-gaming-baja-sur",
           "event_name": "Ultimate Rank - Gaming Baja Sur",
-          "num_entrants": 14,
+          "num_entrants": 16,
           "type": 1,
           "start_at": 1797721500
         }
@@ -5587,14 +4930,14 @@
       "city": "San Luis Río Colorado",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 4,
+      "num_attendees": 5,
       "url": "/tournament/the-worst-of-san-luis-07",
       "events": [
         {
           "event_id": 1773712,
           "event_slug": "tournament/the-worst-of-san-luis-07/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 4,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1797732000
         },
@@ -5602,7 +4945,7 @@
           "event_id": 1773274,
           "event_slug": "tournament/the-worst-of-san-luis-07/event/ultimate-amateur",
           "event_name": "Ultimate Amateur",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797728400
         }
@@ -5618,14 +4961,14 @@
       "city": "Meridian",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 6,
       "url": "/tournament/mum-super-smash-bros-ultimate-tournament-december-2026",
       "events": [
         {
           "event_id": 1773995,
           "event_slug": "tournament/mum-super-smash-bros-ultimate-tournament-december-2026/event/double-elimination",
           "event_name": "Double Elimination",
-          "num_entrants": 3,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1797724800
         }
@@ -5664,14 +5007,14 @@
       "city": "Pico Rivera",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 30,
+      "num_attendees": 38,
       "url": "/tournament/sundown-showdown-2-socal-smash-ultimate-monthly",
       "events": [
         {
           "event_id": 1769178,
           "event_slug": "tournament/sundown-showdown-2-socal-smash-ultimate-monthly/event/ultimate-singles-7pm-start",
           "event_name": "Ultimate Singles - 7PM START",
-          "num_entrants": 30,
+          "num_entrants": 38,
           "type": 1,
           "start_at": 1797735600
         }
@@ -5795,14 +5138,14 @@
       "city": "Rialto",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 5,
       "url": "/tournament/last-resort-20-20-pot-bonus",
       "events": [
         {
           "event_id": 1775304,
           "event_slug": "tournament/last-resort-20-20-pot-bonus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 4,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1795316400
         },
@@ -5826,7 +5169,7 @@
       "city": "Bonao",
       "venue_name": "Fight Club",
       "country_code": "DO",
-      "num_attendees": 29,
+      "num_attendees": 31,
       "url": "/tournament/the-oasis-fight-club-x-primus-gaming-the-dooms-day",
       "events": [
         {
@@ -5849,7 +5192,7 @@
       "city": "Toronto",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 7,
+      "num_attendees": 9,
       "url": "/tournament/gourmet-clash-99-final-melee-rivals-2-gc",
       "events": [
         {
@@ -5872,16 +5215,55 @@
       "city": "San Salvador",
       "venue_name": "",
       "country_code": "SV",
-      "num_attendees": 7,
+      "num_attendees": 18,
       "url": "/tournament/michilin-holiday-smash",
       "events": [
         {
           "event_id": 1775261,
           "event_slug": "tournament/michilin-holiday-smash/event/michilin-holiday-smash",
           "event_name": "MICHILIN: Holiday Smash",
-          "num_entrants": 7,
+          "num_entrants": 18,
           "type": 1,
           "start_at": 1797782400
+        }
+      ]
+    },
+    {
+      "tournament_id": 984524,
+      "tournament_slug": "tournament/rva-sm-sh-249",
+      "tournament_name": "RVA Sm★sh #249",
+      "start_at": 1797782400,
+      "end_at": 1797811200,
+      "is_online": false,
+      "city": "Richmond",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/rva-sm-sh-249",
+      "events": [
+        {
+          "event_id": 1776143,
+          "event_slug": "tournament/rva-sm-sh-249/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797793200
+        },
+        {
+          "event_id": 1776147,
+          "event_slug": "tournament/rva-sm-sh-249/event/5v5-squad-strike-bo1s",
+          "event_name": "5v5 Squad Strike Bo1s",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797789600
+        },
+        {
+          "event_id": 1776144,
+          "event_slug": "tournament/rva-sm-sh-249/event/redemption-bracket",
+          "event_name": "Redemption Bracket",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797799500
         }
       ]
     },
@@ -5918,14 +5300,14 @@
       "city": "Waco",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 60,
+      "num_attendees": 62,
       "url": "/tournament/heartbreakers-16-ctx-showdown",
       "events": [
         {
           "event_id": 1746796,
           "event_slug": "tournament/heartbreakers-16-ctx-showdown/event/ultimate-singles",
           "event_name": "ULTIMATE SINGLES",
-          "num_entrants": 60,
+          "num_entrants": 62,
           "type": 1,
           "start_at": 1797796800
         }
@@ -5941,14 +5323,14 @@
       "city": "Glendale",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 18,
+      "num_attendees": 22,
       "url": "/tournament/dust-ii",
       "events": [
         {
           "event_id": 1756664,
           "event_slug": "tournament/dust-ii/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 17,
+          "num_entrants": 21,
           "type": 1,
           "start_at": 1797795000
         },
@@ -5956,7 +5338,7 @@
           "event_id": 1756669,
           "event_slug": "tournament/dust-ii/event/smash-the-halls",
           "event_name": "Smash the Halls!",
-          "num_entrants": 12,
+          "num_entrants": 14,
           "type": 1,
           "start_at": 1797786000
         }
@@ -6034,14 +5416,14 @@
       "city": "Lehighton",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 7,
+      "num_attendees": 8,
       "url": "/tournament/cryptic-clash-smash-the-halls",
       "events": [
         {
           "event_id": 1768965,
           "event_slug": "tournament/cryptic-clash-smash-the-halls/event/cryptic-clash-smash-the-halls",
           "event_name": "Cryptic Clash: Smash the halls",
-          "num_entrants": 7,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797786000
         }
@@ -6057,14 +5439,14 @@
       "city": "Fredonia",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/daybreak-z-4",
       "events": [
         {
           "event_id": 1774921,
           "event_slug": "tournament/daybreak-z-4/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 3,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1797787800
         }
@@ -6080,7 +5462,7 @@
       "city": "Milwaukee",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 22,
+      "num_attendees": 24,
       "url": "/tournament/the-construct-227",
       "events": [
         {
@@ -6103,14 +5485,14 @@
       "city": "Miami",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 27,
+      "num_attendees": 32,
       "url": "/tournament/christmas-card-carnival",
       "events": [
         {
           "event_id": 1765993,
           "event_slug": "tournament/christmas-card-carnival/event/super-smash-bros-ultimate-singles",
           "event_name": "Super Smash Bros. Ultimate Singles",
-          "num_entrants": 26,
+          "num_entrants": 30,
           "type": 1,
           "start_at": 1797789600
         }
@@ -6126,14 +5508,14 @@
       "city": "Sayula",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 10,
+      "num_attendees": 12,
       "url": "/tournament/navi-posada",
       "events": [
         {
           "event_id": 1767646,
           "event_slug": "tournament/navi-posada/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 10,
+          "num_entrants": 12,
           "type": 1,
           "start_at": 1797798600
         }
@@ -6257,14 +5639,14 @@
       "city": "Tijuana",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 60,
+      "num_attendees": 71,
       "url": "/tournament/the-worst-24",
       "events": [
         {
           "event_id": 1763472,
           "event_slug": "tournament/the-worst-24/event/arcadian",
           "event_name": "Arcadian",
-          "num_entrants": 55,
+          "num_entrants": 62,
           "type": 1,
           "start_at": 1797753600
         },
@@ -6272,9 +5654,71 @@
           "event_id": 1763471,
           "event_slug": "tournament/the-worst-24/event/singles-pro",
           "event_name": "Singles Pro",
-          "num_entrants": 47,
+          "num_entrants": 58,
           "type": 1,
           "start_at": 1797793200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984221,
+      "tournament_slug": "tournament/old-school-player-holiday-tournament",
+      "tournament_name": "Old School Player Holiday Tournament",
+      "start_at": 1797793200,
+      "end_at": 1797814800,
+      "is_online": false,
+      "city": "Lexington",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/old-school-player-holiday-tournament",
+      "events": [
+        {
+          "event_id": 1776025,
+          "event_slug": "tournament/old-school-player-holiday-tournament/event/13-ssbu-singles",
+          "event_name": "13+ SSBU Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797793200
+        },
+        {
+          "event_id": 1776026,
+          "event_slug": "tournament/old-school-player-holiday-tournament/event/12-under-ssbu-singles",
+          "event_name": "12 & Under SSBU Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797793200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984419,
+      "tournament_slug": "tournament/claim-the-crown-170",
+      "tournament_name": "Claim the Crown #170",
+      "start_at": 1797793200,
+      "end_at": 1797807600,
+      "is_online": false,
+      "city": "Fort Wayne",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/claim-the-crown-170",
+      "events": [
+        {
+          "event_id": 1775915,
+          "event_slug": "tournament/claim-the-crown-170/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797793200
+        },
+        {
+          "event_id": 1775916,
+          "event_slug": "tournament/claim-the-crown-170/event/side-bracket-tbd",
+          "event_name": "Side Bracket TBD",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797800400
         }
       ]
     },
@@ -6342,14 +5786,14 @@
       "city": "Asheville",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 8,
+      "num_attendees": 10,
       "url": "/tournament/the-smash-dungeon-monthly-4-100-pot-bonus",
       "events": [
         {
           "event_id": 1770697,
           "event_slug": "tournament/the-smash-dungeon-monthly-4-100-pot-bonus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 6,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1797800400
         },
@@ -6357,7 +5801,7 @@
           "event_id": 1770696,
           "event_slug": "tournament/the-smash-dungeon-monthly-4-100-pot-bonus/event/ultimate-redemption",
           "event_name": "Ultimate Redemption",
-          "num_entrants": 0,
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1797800400
         }
@@ -6383,6 +5827,29 @@
           "num_entrants": 1,
           "type": 1,
           "start_at": 1797800400
+        }
+      ]
+    },
+    {
+      "tournament_id": 984432,
+      "tournament_slug": "tournament/ladder-new-heights-10",
+      "tournament_name": "Ladder - New Heights 10",
+      "start_at": 1797802200,
+      "end_at": 1797820200,
+      "is_online": false,
+      "city": "McLean",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 2,
+      "url": "/tournament/ladder-new-heights-10",
+      "events": [
+        {
+          "event_id": 1775942,
+          "event_slug": "tournament/ladder-new-heights-10/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797804000
         }
       ]
     },
@@ -6442,14 +5909,14 @@
       "city": "Hermosillo",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 6,
+      "num_attendees": 7,
       "url": "/tournament/eph-posada-navide-a-2026",
       "events": [
         {
           "event_id": 1774658,
           "event_slug": "tournament/eph-posada-navide-a-2026/event/singles-1v1",
           "event_name": "Singles 1v1",
-          "num_entrants": 6,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1797804000
         }
@@ -6475,6 +5942,83 @@
           "num_entrants": 1,
           "type": 1,
           "start_at": 1797807600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984440,
+      "tournament_slug": "tournament/ice-box-battles-primo-41",
+      "tournament_name": "Ice Box Battles @ Primo #41",
+      "start_at": 1797804000,
+      "end_at": 1797825600,
+      "is_online": false,
+      "city": "Haddon Township",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 2,
+      "url": "/tournament/ice-box-battles-primo-41",
+      "events": [
+        {
+          "event_id": 1775956,
+          "event_slug": "tournament/ice-box-battles-primo-41/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797807600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984505,
+      "tournament_slug": "tournament/omega-smash-volume-11",
+      "tournament_name": "OMEGA SMASH VOLUME 11",
+      "start_at": 1797804000,
+      "end_at": 1797832740,
+      "is_online": false,
+      "city": "San Juan",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 0,
+      "url": "/tournament/omega-smash-volume-11",
+      "events": [
+        {
+          "event_id": 1776092,
+          "event_slug": "tournament/omega-smash-volume-11/event/super-smash-brothers-ultimate-omega-smash-30-pot-bonus-prize",
+          "event_name": "Super Smash Brothers Ultimate  OMEGA SMASH   **30 POT BONUS PRIZE**",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797811200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984557,
+      "tournament_slug": "tournament/ggc-x-trademark-15",
+      "tournament_name": "GGC X Trademark #15",
+      "start_at": 1797804000,
+      "end_at": 1797822000,
+      "is_online": false,
+      "city": "Long Beach",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/ggc-x-trademark-15",
+      "events": [
+        {
+          "event_id": 1776217,
+          "event_slug": "tournament/ggc-x-trademark-15/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797804000
+        },
+        {
+          "event_id": 1776216,
+          "event_slug": "tournament/ggc-x-trademark-15/event/redemption-bracket",
+          "event_name": "Redemption Bracket",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797804000
         }
       ]
     },
@@ -6565,14 +6109,14 @@
       "city": "Troy",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/smash-at-midwest-retro-5-free-entry",
       "events": [
         {
           "event_id": 1775456,
           "event_slug": "tournament/smash-at-midwest-retro-5-free-entry/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797811200
         }
@@ -6648,6 +6192,52 @@
       ]
     },
     {
+      "tournament_id": 984398,
+      "tournament_slug": "tournament/monday-night-mix-house-of-spells",
+      "tournament_name": "Monday Night Mix @ House Of Spells",
+      "start_at": 1797894000,
+      "end_at": 1797912000,
+      "is_online": false,
+      "city": "New York",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 2,
+      "url": "/tournament/monday-night-mix-house-of-spells",
+      "events": [
+        {
+          "event_id": 1775859,
+          "event_slug": "tournament/monday-night-mix-house-of-spells/event/smash-ultimate",
+          "event_name": "Smash Ultimate",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797894000
+        }
+      ]
+    },
+    {
+      "tournament_id": 984460,
+      "tournament_slug": "tournament/monday-night-smashball-192-holiday-party-heart-of-the-game",
+      "tournament_name": "Monday Night SmashBall 192 Holiday Party!!! @ Heart Of The Game",
+      "start_at": 1797895800,
+      "end_at": 1797915540,
+      "is_online": false,
+      "city": "Buffalo",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 6,
+      "url": "/tournament/monday-night-smashball-192-holiday-party-heart-of-the-game",
+      "events": [
+        {
+          "event_id": 1776000,
+          "event_slug": "tournament/monday-night-smashball-192-holiday-party-heart-of-the-game/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 6,
+          "type": 1,
+          "start_at": 1797895800
+        }
+      ]
+    },
+    {
       "tournament_id": 978081,
       "tournament_slug": "tournament/one-up-ultimate-12-21-26",
       "tournament_name": "One Up Ultimate 12.21.26",
@@ -6688,14 +6278,14 @@
       "city": "Lexington",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 28,
+      "num_attendees": 33,
       "url": "/tournament/don-t-get-tilted-220-a-farewell-to-cornerstone-100-pot-bonus",
       "events": [
         {
           "event_id": 1767552,
           "event_slug": "tournament/don-t-get-tilted-220-a-farewell-to-cornerstone-100-pot-bonus/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 22,
+          "num_entrants": 27,
           "type": 1,
           "start_at": 1797897600
         },
@@ -6750,14 +6340,14 @@
       "city": "Philadelphia",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 0,
+      "num_attendees": 3,
       "url": "/tournament/double-tap-37",
       "events": [
         {
           "event_id": 1775591,
           "event_slug": "tournament/double-tap-37/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 0,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1797897600
         },
@@ -6772,6 +6362,29 @@
       ]
     },
     {
+      "tournament_id": 984451,
+      "tournament_slug": "tournament/west-towne-brawl-218-pegasus-games",
+      "tournament_name": "West Towne Brawl #218 @ Pegasus Games",
+      "start_at": 1797897600,
+      "end_at": 1797912000,
+      "is_online": false,
+      "city": "Madison",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 0,
+      "url": "/tournament/west-towne-brawl-218-pegasus-games",
+      "events": [
+        {
+          "event_id": 1775987,
+          "event_slug": "tournament/west-towne-brawl-218-pegasus-games/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1797901200
+        }
+      ]
+    },
+    {
       "tournament_id": 978241,
       "tournament_slug": "tournament/phish-birthday-ultimate-125-pot-bonus-melee-100-pot-bonus",
       "tournament_name": "Phish birthday 😃😃 (Ultimate $125 pot bonus) (Melee $100 pot bonus)",
@@ -6781,14 +6394,14 @@
       "city": "Grande Prairie",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 20,
+      "num_attendees": 19,
       "url": "/tournament/phish-birthday-ultimate-125-pot-bonus-melee-100-pot-bonus",
       "events": [
         {
           "event_id": 1762944,
           "event_slug": "tournament/phish-birthday-ultimate-125-pot-bonus-melee-100-pot-bonus/event/ultimate-singles-125-pot-bonus",
           "event_name": "Ultimate singles $125 pot bonus",
-          "num_entrants": 19,
+          "num_entrants": 18,
           "type": 1,
           "start_at": 1797901200
         }
@@ -6818,6 +6431,37 @@
       ]
     },
     {
+      "tournament_id": 983765,
+      "tournament_slug": "tournament/steggo-stackup-2-holiday-edition",
+      "tournament_name": "Steggo Stackup #2: Holiday Edition",
+      "start_at": 1797906600,
+      "end_at": 1797926100,
+      "is_online": false,
+      "city": "Richland",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 4,
+      "url": "/tournament/steggo-stackup-2-holiday-edition",
+      "events": [
+        {
+          "event_id": 1775268,
+          "event_slug": "tournament/steggo-stackup-2-holiday-edition/event/ultimate-singles",
+          "event_name": "Ultimate singles",
+          "num_entrants": 4,
+          "type": 1,
+          "start_at": 1797906600
+        },
+        {
+          "event_id": 1775694,
+          "event_slug": "tournament/steggo-stackup-2-holiday-edition/event/ultimate-squad-strike",
+          "event_name": "ultimate squad strike",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1797906600
+        }
+      ]
+    },
+    {
       "tournament_id": 966647,
       "tournament_slug": "tournament/paths-to-the-peak-28",
       "tournament_name": "Paths to the Peak #28",
@@ -6827,14 +6471,14 @@
       "city": "Nashville",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 7,
       "url": "/tournament/paths-to-the-peak-28",
       "events": [
         {
           "event_id": 1738243,
           "event_slug": "tournament/paths-to-the-peak-28/event/smash-ultimate-singles",
           "event_name": "Smash Ultimate Singles",
-          "num_entrants": 2,
+          "num_entrants": 6,
           "type": 1,
           "start_at": 1792537260
         }
@@ -6941,6 +6585,52 @@
       ]
     },
     {
+      "tournament_id": 984511,
+      "tournament_slug": "tournament/prodigy-games-denver-smash-ultimate",
+      "tournament_name": "Prodigy Games Denver Smash Ultimate",
+      "start_at": 1797991200,
+      "end_at": 1798009200,
+      "is_online": false,
+      "city": "Englewood",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/prodigy-games-denver-smash-ultimate",
+      "events": [
+        {
+          "event_id": 1776120,
+          "event_slug": "tournament/prodigy-games-denver-smash-ultimate/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1797991200
+        }
+      ]
+    },
+    {
+      "tournament_id": 984573,
+      "tournament_slug": "tournament/versus-reborn-287",
+      "tournament_name": "VERSUS Reborn #287",
+      "start_at": 1797996600,
+      "end_at": 1798012740,
+      "is_online": false,
+      "city": "Sunnyvale",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 4,
+      "url": "/tournament/versus-reborn-287",
+      "events": [
+        {
+          "event_id": 1776240,
+          "event_slug": "tournament/versus-reborn-287/event/smash-ultimate-singles",
+          "event_name": "Smash Ultimate - Singles",
+          "num_entrants": 4,
+          "type": 1,
+          "start_at": 1797996600
+        }
+      ]
+    },
+    {
       "tournament_id": 976401,
       "tournament_slug": "tournament/sakurai",
       "tournament_name": "Sakurai",
@@ -7014,29 +6704,6 @@
           "num_entrants": 0,
           "type": 1,
           "start_at": 1798067400
-        }
-      ]
-    },
-    {
-      "tournament_id": 984041,
-      "tournament_slug": "tournament/sct-esports-2026-2027-smash-clash-thrash-10-online-slop",
-      "tournament_name": "SCT Esports 2026-2027: Smash Clash Thrash 10: online slop",
-      "start_at": 1798072200,
-      "end_at": 1798084800,
-      "is_online": true,
-      "city": "Vancouver",
-      "venue_name": "",
-      "country_code": "CA",
-      "num_attendees": 0,
-      "url": "/tournament/sct-esports-2026-2027-smash-clash-thrash-10-online-slop",
-      "events": [
-        {
-          "event_id": 1775127,
-          "event_slug": "tournament/sct-esports-2026-2027-smash-clash-thrash-10-online-slop/event/ultimate-singles-online",
-          "event_name": "Ultimate Singles: ONLINE",
-          "num_entrants": 0,
-          "type": 1,
-          "start_at": 1798072200
         }
       ]
     },
@@ -7196,14 +6863,14 @@
       "city": "New Rochelle",
       "venue_name": "Encore Esports Gaming Lounge",
       "country_code": "US",
-      "num_attendees": 9,
+      "num_attendees": 10,
       "url": "/tournament/encore-smash-monthly-61-250-pot-bonus",
       "events": [
         {
           "event_id": 1767184,
           "event_slug": "tournament/encore-smash-monthly-61-250-pot-bonus/event/ultimate-singles-bracket",
           "event_name": "Ultimate Singles Bracket",
-          "num_entrants": 9,
+          "num_entrants": 10,
           "type": 1,
           "start_at": 1798304400
         },
@@ -7273,14 +6940,14 @@
       "city": "Lynnwood",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 36,
+      "num_attendees": 37,
       "url": "/tournament/best-of-xii-the-viith",
       "events": [
         {
           "event_id": 1771736,
           "event_slug": "tournament/best-of-xii-the-viith/event/best-of-xii-the-vii-ultimate-singles",
           "event_name": "Best Of XII The VII - Ultimate Singles",
-          "num_entrants": 33,
+          "num_entrants": 34,
           "type": 1,
           "start_at": 1798322400
         },
@@ -7358,14 +7025,14 @@
       "city": "Ciudad de México",
       "venue_name": "",
       "country_code": "MX",
-      "num_attendees": 15,
+      "num_attendees": 16,
       "url": "/tournament/the-little-show-2",
       "events": [
         {
           "event_id": 1765655,
           "event_slug": "tournament/the-little-show-2/event/singles",
           "event_name": "Singles",
-          "num_entrants": 15,
+          "num_entrants": 16,
           "type": 1,
           "start_at": 1798320600
         },
@@ -7373,7 +7040,7 @@
           "event_id": 1765656,
           "event_slug": "tournament/the-little-show-2/event/true-smash-bros",
           "event_name": "True Smash Bros",
-          "num_entrants": 5,
+          "num_entrants": 7,
           "type": 1,
           "start_at": 1798317000
         }
@@ -7452,7 +7119,7 @@
       "tournament_id": 979665,
       "tournament_slug": "tournament/the-kml-holiday-special-2026",
       "tournament_name": "The KML Holiday Special 2026",
-      "start_at": 1798383600,
+      "start_at": 1798380000,
       "end_at": 1798433940,
       "is_online": false,
       "city": "Annapolis",
@@ -7542,6 +7209,37 @@
       ]
     },
     {
+      "tournament_id": 984532,
+      "tournament_slug": "tournament/power-play-41",
+      "tournament_name": "Power Play! #41",
+      "start_at": 1798394400,
+      "end_at": 1798419600,
+      "is_online": false,
+      "city": "Saint Paul",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/power-play-41",
+      "events": [
+        {
+          "event_id": 1776158,
+          "event_slug": "tournament/power-play-41/event/animal-style-smash",
+          "event_name": "Animal style smash",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1798398000
+        },
+        {
+          "event_id": 1776157,
+          "event_slug": "tournament/power-play-41/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1798401600
+        }
+      ]
+    },
+    {
       "tournament_id": 974287,
       "tournament_slug": "tournament/super-grizhawk-bros-x-dat-summit-100-pot",
       "tournament_name": "Super Grizhawk Bros X Dat Summit ($100 Pot)",
@@ -7581,6 +7279,37 @@
       ]
     },
     {
+      "tournament_id": 984525,
+      "tournament_slug": "tournament/belford-brew-brawl-2-2",
+      "tournament_name": "Belford Brew Brawl #2",
+      "start_at": 1798401600,
+      "end_at": 1798430400,
+      "is_online": false,
+      "city": "Middletown Township",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 0,
+      "url": "/tournament/belford-brew-brawl-2-2",
+      "events": [
+        {
+          "event_id": 1776149,
+          "event_slug": "tournament/belford-brew-brawl-2-2/event/squad-strike",
+          "event_name": "Squad Strike",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1803850200
+        },
+        {
+          "event_id": 1776148,
+          "event_slug": "tournament/belford-brew-brawl-2-2/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1803855600
+        }
+      ]
+    },
+    {
       "tournament_id": 960493,
       "tournament_slug": "tournament/gnm-super-2",
       "tournament_name": "GNM SUPER #2",
@@ -7590,14 +7319,14 @@
       "city": "El Cajon",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 23,
+      "num_attendees": 24,
       "url": "/tournament/gnm-super-2",
       "events": [
         {
           "event_id": 1725136,
           "event_slug": "tournament/gnm-super-2/event/singles-48-player-cap",
           "event_name": "SINGLES (48 Player Cap)",
-          "num_entrants": 23,
+          "num_entrants": 24,
           "type": 1,
           "start_at": 1792872000
         }
@@ -7636,14 +7365,14 @@
       "city": "Caraquet",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 39,
+      "num_attendees": 41,
       "url": "/tournament/smash-waves-yearly",
       "events": [
         {
           "event_id": 1772045,
           "event_slug": "tournament/smash-waves-yearly/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 39,
+          "num_entrants": 41,
           "type": 1,
           "start_at": 1798408800
         }
@@ -7659,14 +7388,14 @@
       "city": "Staten Island",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/smash-island-the-elks-27",
       "events": [
         {
           "event_id": 1775434,
           "event_slug": "tournament/smash-island-the-elks-27/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 2,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1798500600
         }
@@ -7713,14 +7442,14 @@
       "city": "Pocono Summit",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 4,
+      "num_attendees": 5,
       "url": "/tournament/pocono-jolly-denial",
       "events": [
         {
           "event_id": 1775511,
           "event_slug": "tournament/pocono-jolly-denial/event/side-bracket-ultimate-singles",
           "event_name": "Side Bracket: Ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 2,
           "type": 1,
           "start_at": 1798502400
         }
@@ -7792,6 +7521,29 @@
           "num_entrants": 11,
           "type": 1,
           "start_at": 1798671600
+        }
+      ]
+    },
+    {
+      "tournament_id": 984570,
+      "tournament_slug": "tournament/no-dice-amazing-discoveries-225-a-smash-ultimate-weekly",
+      "tournament_name": "No Dice @ Amazing Discoveries #225 - a Smash Ultimate weekly",
+      "start_at": 1798671600,
+      "end_at": 1798693200,
+      "is_online": false,
+      "city": "Tucson",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 0,
+      "url": "/tournament/no-dice-amazing-discoveries-225-a-smash-ultimate-weekly",
+      "events": [
+        {
+          "event_id": 1776238,
+          "event_slug": "tournament/no-dice-amazing-discoveries-225-a-smash-ultimate-weekly/event/smash-ultimate-singles",
+          "event_name": "Smash Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1798677000
         }
       ]
     },
@@ -8519,7 +8271,7 @@
       "city": "Bellwood",
       "venue_name": "Creative Arts Center",
       "country_code": "US",
-      "num_attendees": 270,
+      "num_attendees": 275,
       "url": "/tournament/vertex-1-1",
       "events": [
         {
@@ -8627,14 +8379,14 @@
       "city": "Cartwright",
       "venue_name": "",
       "country_code": "CA",
-      "num_attendees": 3,
+      "num_attendees": 6,
       "url": "/tournament/battle-of-badger-creek-iii-new-year-old-games",
       "events": [
         {
           "event_id": 1775166,
           "event_slug": "tournament/battle-of-badger-creek-iii-new-year-old-games/event/ultimate-singles",
           "event_name": "ultimate Singles",
-          "num_entrants": 1,
+          "num_entrants": 3,
           "type": 1,
           "start_at": 1798916400
         }
@@ -8704,14 +8456,14 @@
       "city": "Martinez",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 2,
+      "num_attendees": 6,
       "url": "/tournament/saturday-smash-victory-gaming-01-02-27",
       "events": [
         {
           "event_id": 1774892,
           "event_slug": "tournament/saturday-smash-victory-gaming-01-02-27/event/ultimate-singles",
           "event_name": "Ultimate Singles",
-          "num_entrants": 2,
+          "num_entrants": 4,
           "type": 1,
           "start_at": 1798923600
         }
@@ -8873,7 +8625,7 @@
       "city": "Fresno",
       "venue_name": "",
       "country_code": "US",
-      "num_attendees": 14,
+      "num_attendees": 15,
       "url": "/tournament/bot-factory-2-100-melee-100-ult-pot-bonus",
       "events": [
         {
@@ -8883,6 +8635,75 @@
           "num_entrants": 6,
           "type": 1,
           "start_at": 1799017200
+        }
+      ]
+    },
+    {
+      "tournament_id": 951518,
+      "tournament_slug": "tournament/smash-station-244",
+      "tournament_name": "Smash Station #244",
+      "start_at": 1799186400,
+      "end_at": 1799208000,
+      "is_online": false,
+      "city": "Farmville",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 9,
+      "url": "/tournament/smash-station-244",
+      "events": [
+        {
+          "event_id": 1706132,
+          "event_slug": "tournament/smash-station-244/event/smash-ultimate-singles",
+          "event_name": "Smash Ultimate Singles",
+          "num_entrants": 9,
+          "type": 1,
+          "start_at": 1799186400
+        }
+      ]
+    },
+    {
+      "tournament_id": 984207,
+      "tournament_slug": "tournament/crashout-0",
+      "tournament_name": "CrashOut #0",
+      "start_at": 1799197200,
+      "end_at": 1799209800,
+      "is_online": false,
+      "city": "Chicago",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 0,
+      "url": "/tournament/crashout-0",
+      "events": [
+        {
+          "event_id": 1775455,
+          "event_slug": "tournament/crashout-0/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1799197200
+        }
+      ]
+    },
+    {
+      "tournament_id": 980067,
+      "tournament_slug": "tournament/the-smash-parade-108-01-05-27",
+      "tournament_name": "The Smash Parade #108 (01/05/27)",
+      "start_at": 1799199000,
+      "end_at": 1799213400,
+      "is_online": false,
+      "city": "Spokane",
+      "venue_name": "",
+      "country_code": "US",
+      "num_attendees": 1,
+      "url": "/tournament/the-smash-parade-108-01-05-27",
+      "events": [
+        {
+          "event_id": 1766673,
+          "event_slug": "tournament/the-smash-parade-108-01-05-27/event/ultimate-singles",
+          "event_name": "Ultimate Singles",
+          "num_entrants": 1,
+          "type": 1,
+          "start_at": 1799199000
         }
       ]
     }
