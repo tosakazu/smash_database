@@ -376,18 +376,28 @@ when fewer than two of its placed players are tied to start.gg. A pool stage who
   (`true` makes `derive.py` set `names.restricted_ename`). The venue is its name and prefecture only.
 * A lower bracket is a class bracket of its main event: `class_phases/<Letter>_virtual/` in the shape described under
   "Class brackets run on Challonge" (`class_matches.json`, rows with `source: "hivee"`), with `hivee.json`
-  (`hivee_event_id`, `hivee_program_id`, `url`, `parent_event_id`) in place of `challonge.json`. The main event can also be a
-  start.gg event, when the entrants on Hivee were taken from it (`startgg_event_slug`). Players who did not enter the main
-  event are left out, and a class that start.gg or Challonge already provides is kept. A class entrant who did not link
-  start.gg on Hivee is tied to a player of the main event not taken yet, by the same Discord account, else the same X
+  (`hivee_event_id`, `hivee_program_id`, `url`, `parent_event_id`, `auto_links`) in place of `challonge.json`. The main event can also be a
+  start.gg event, when the entrants on Hivee were taken from it (`startgg_event_slug`); that event must start within 2 days
+  of the Hivee event and at least half of the class's linked players must have entered it. Players who did not enter the
+  main event are left out, and a class that start.gg or Challonge already provides is kept. A class entrant with no start.gg
+  link on Hivee at all is tied to a player of the main event nobody linked, by the same Discord account, else the same X
   account, else the same name (the gamer tag without the sponsor prefix, letters and digits, case folded); a key that fits
-  two players, or a player two entrants fit, ties nobody.
+  two players, or a player two entrants fit, ties nobody. A link of the entrant's own is never replaced, also when it was
+  left out. What was tied is kept in `auto_links` (Hivee participant id → start.gg user id, no names) and stays on later runs
+  while that player is still free.
 * A Hivee event that is only a class (named "… Bクラス", or holding nothing but a class bracket) without
   `startgg_event_slug` goes under the start.gg event found by its date (± 1 day) and name: every number of the Hivee title
   ("#611.5" is one number) is in the start.gg tournament name and its letters are part of it; exactly one tournament, and
   in it one event that is not doubles or teams (the singles one if there are several), must match, and at least 80 % of
   its linked players must have entered that event. Once written it stays under that event. It is never a tournament of
   its own; until a start.gg event matches, it waits.
+* `manual/hivee_parents.json` (`{"<Hivee program id or event id>": <start.gg event_id>}`, set by hand) puts a class under
+  that start.gg event, before `startgg_event_slug` and the name; nothing more is checked.
+* A bracket still waiting (not finished, no event to go under) 6 hours after its event ended counts as a warning. A program
+  whose standings answer 404 waits too; only a 404 on the event itself means it is gone.
+
+**Ranking.** Being written here does not put an event in the ranking: the build (spsp-build `HIVEE_RATED_SINCE`) reads
+Hivee events and classes only from the time set there, by the start of the event (a class: of its main event).
 
 **Players.** A player has a `user_id` only when they linked their start.gg account on Hivee themselves (OAuth). Everyone else
 is `null` in `standings.json`, `seeds.json` and `matches.json`, and their name is not written: this repository is public

@@ -476,7 +476,7 @@ class RunTests(unittest.TestCase):
         Path(parent).mkdir(parents=True)
         Path(parent, "attr.json").write_text(json.dumps(
             {"event_id": 77, "tournament_name": "Shibuya G.G.Smash Weekly 93", "event_name": "Singles", "region": "Japan",
-             "place": {}, "offline": True, "timestamp": 100, "end_timestamp": 200, "url": "/tournament/gg93"}), encoding="utf-8")
+             "place": {}, "offline": True, "timestamp": 1796443200, "end_timestamp": 1796464800, "url": "/tournament/gg93"}), encoding="utf-8")
         Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": i, "user_id": 1000 + i} for i in range(1, 9)]}),
                                                   encoding="utf-8")
         d = weekly()
@@ -503,7 +503,7 @@ class RunTests(unittest.TestCase):
         parent = "data/startgg/Japan/events/2026/12/05/Big/Singles"
         Path(parent).mkdir(parents=True)
         Path(parent, "attr.json").write_text(json.dumps({"event_id": 55, "tournament_name": "Big", "event_name": "Singles",
-                                                         "timestamp": 100, "url": "/t"}), encoding="utf-8")
+                                                         "timestamp": 1796443200, "url": "/t"}), encoding="utf-8")
         Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": i, "user_id": u} for i, u in
                                                                        enumerate((1005, 1007, 2006), 1)]}), encoding="utf-8")
         (self.dir / "tournaments.jsonl").write_text(json.dumps(
@@ -525,7 +525,7 @@ class RunTests(unittest.TestCase):
         parent = "data/startgg/Japan/events/2026/12/05/GG93/Singles"
         Path(parent).mkdir(parents=True)
         Path(parent, "attr.json").write_text(json.dumps({"event_id": 77, "tournament_name": "GG 93", "event_name": "Singles",
-                                                         "timestamp": 100, "url": "/t"}), encoding="utf-8")
+                                                         "timestamp": 1796443200, "url": "/t"}), encoding="utf-8")
         Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": 1, "user_id": 1005}]}), encoding="utf-8")
         (self.dir / "tournaments.jsonl").write_text(json.dumps(
             {"tournament_id": 7, "name": "Shibuya G.G.Smash Weekly 93", "events": [{"event_id": 77, "event_name": "Singles",
@@ -537,6 +537,53 @@ class RunTests(unittest.TestCase):
         d["event"]["programs"] = [program("b", "トーナメント", "single_elim")]
         self.assertIn("not the class of that event", self.run_once(FakeApi(d)))      # 1007 never entered it
         self.assertFalse(Path(parent, "class_phases").exists())
+
+    def _big(self, ts=1796443200):
+        parent = "data/startgg/Japan/events/2026/12/05/Big/Singles"
+        Path(parent).mkdir(parents=True)
+        Path(parent, "attr.json").write_text(json.dumps({"event_id": 55, "tournament_name": "Big", "event_name": "Singles",
+                                                         "timestamp": ts, "url": "/t"}), encoding="utf-8")
+        Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": i, "user_id": 1000 + i}
+                                                                       for i in range(1, 8)]}), encoding="utf-8")
+        (self.dir / "tournaments.jsonl").write_text(json.dumps(
+            {"tournament_id": 5, "name": "Big", "events": [{"event_id": 55, "event_name": "Singles", "path": parent}],
+             "version": "1.0"}) + "\n", encoding="utf-8")
+        d = weekly()
+        d["provided"] = {"b"}
+        return parent, d
+
+    def test_a_slug_to_an_event_on_another_day_is_left_out(self):
+        parent, d = self._big(ts=1796443200 - 7 * 86400)
+        d["event"]["programs"] = [program("b", "Bトーナメント", "single_elim", slug="tournament/big/event/singles")]
+        self.startgg.event_id.return_value = 55
+        self.assertIn("not held within", self.run_once(FakeApi(d)))
+        self.assertFalse(Path(parent, "class_phases").exists())
+
+    def test_a_parent_set_by_hand(self):
+        parent, d = self._big()
+        d["event"]["title"] = "名前では見つからない Bクラス"
+        d["event"]["programs"] = [program("b", "トーナメント", "single_elim")]
+        out = self.run_once(FakeApi(d))
+        self.assertFalse(Path(parent, "class_phases").exists())
+        self.assertIn("WARN", out)                    # still waiting long after the event ended
+        (self.dir / "manual").mkdir(exist_ok=True)
+        (self.dir / hv.MANUAL_PARENTS).write_text(json.dumps({"ev1": 55}), encoding="utf-8")
+        self.assertIn("warnings 0", self.run_once(FakeApi(d)))
+        self.assertTrue(Path(parent, "class_phases/B_virtual/class_matches.json").exists())
+
+    def test_standings_not_there_keeps_the_rest(self):
+        self.run_once(FakeApi(weekly()))
+        before = self.files()
+        api = FakeApi(weekly())
+        get = api.get
+
+        def no_standings(path, **params):
+            if path.startswith("/programs/"):
+                raise requests.HTTPError(response=mock.Mock(status_code=404))
+            return get(path, **params)
+        api.get = no_standings
+        self.run_gone(api)
+        self.assertEqual(self.files(), before)
 
     def test_failed_listing_removes_nothing(self):
         self.run_once(FakeApi(weekly()))
@@ -655,7 +702,7 @@ class RunTests(unittest.TestCase):
         Path(parent).mkdir(parents=True)
         Path(parent, "attr.json").write_text(json.dumps(
             {"event_id": 55, "tournament_name": "Big", "event_name": "Singles", "region": "Japan", "place": {}, "offline": True,
-             "timestamp": 100, "end_timestamp": 200, "url": "/tournament/big"}), encoding="utf-8")
+             "timestamp": 1796443200, "end_timestamp": 1796464800, "url": "/tournament/big"}), encoding="utf-8")
         # 1007 did not enter the start.gg event
         Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": i, "user_id": 1000 + i} for i in range(1, 6)]}),
                                                   encoding="utf-8")
@@ -785,6 +832,18 @@ class MatchInMainTests(unittest.TestCase):
         ents = [self.e("a", "Carol"), self.e("b", "Alice"), self.e("c", "Bob"), self.e("d", "Bob")]
         # Carol did not enter the main event, Alice is linked already, Bob is fitted by two entrants
         self.assertEqual(hv.match_in_main(ents, {"x": 1}, {1, 2}, self.USERS), {})
+
+    def test_a_link_of_their_own_is_never_replaced(self):
+        # "a" linked 9 on Hivee (left out: not in the main event), "b" and "c" linked the same account (both dropped)
+        ents = [{**self.e("a", "Alice"), "startgg_user_id": "9"}, {**self.e("b", "Bob"), "startgg_user_id": "8"},
+                {**self.e("c", "x"), "startgg_user_id": "8"}, self.e("d", "Carol")]
+        self.assertEqual(hv.match_in_main(ents, {}, {1, 2, 6}, self.USERS), {"d": 6})
+
+    def test_an_earlier_tie_stays(self):
+        ents = [self.e("a", "Renamed"), self.e("b", "Bob")]
+        got = hv.match_in_main(ents, {}, {1, 2}, self.USERS, before={"a": 1, "b": 99})   # 99 left the main event
+        self.assertEqual(got, {"a": 1, "b": 2})
+        self.assertEqual(hv.match_in_main(ents, {"x": 1}, {1, 2}, self.USERS, before={"a": 1}), {"b": 2})  # 1 linked now
 
 
 class StartggSideTests(unittest.TestCase):

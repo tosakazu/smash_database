@@ -76,6 +76,10 @@ JST = dt.timezone(dt.timedelta(hours=9))
 FIRST_DAY = dt.datetime(2026, 12, 9, tzinfo=dt.timezone(dt.timedelta(hours=9)))
 MAX_WITHDRAW = 3                  # this many events disappearing in one run is held as a likely outage
 MISSING_GRACE = 2 * 3600          # removed only when still missing this long after the first run that missed it
+PARENT_DAYS = 2                   # a start.gg event a class goes under starts within this many days of the Hivee event
+WAIT_WARN_HOURS = 6               # a bracket still waiting this long after its event ended is reported as a warning
+MANUAL_PARENTS = "manual/hivee_parents.json"   # {hivee program or event id: start.gg event id}, set by hand
+MIN_SLUG_OVERLAP = 0.5            # the same for a class whose start.gg event is set on Hivee (a wrong or old slug)
 MIN_PARENT_OVERLAP = 0.8          # a class found by name: of its linked players, the share who entered that start.gg event
 QUICK_HOURS = 24                  # --quick: events that ended within this many hours
 MIN_LINKED = 2                    # the ranking build skips events with fewer players
@@ -568,6 +572,14 @@ class Store:
             utils.write_jsonl(list(self.registry.values()), str(self.registry_path), with_version=False)
         self._dirty.clear()
 
+    def manual_parent(self, program_id: str, event_id: str) -> int | None:
+        """The start.gg event set by hand for a Hivee program (or its whole event), in manual/hivee_parents.json."""
+        if not hasattr(self, "_manual_parents"):
+            p = self.dir / MANUAL_PARENTS
+            self._manual_parents = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        v = self._manual_parents.get(program_id, self._manual_parents.get(event_id))
+        return int(v) if v is not None else None
+
     # players
     def users(self) -> dict:
         if self._users is None:
@@ -626,6 +638,10 @@ class StartggLookup:
         return self._slugs[slug]
 
 
+class Gone(Exception):
+    """The event itself is not there any more (404 on GET /events/{id})."""
+
+
 class Wait(Exception):
     """Not ready in this run: keep what is there and try again next time."""
 
@@ -667,7 +683,12 @@ def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, 
 def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links, startgg, cls) -> str:
     if not str(event.get("url") or "").startswith(HIVEE_URL):
         raise Skip("the event URL is not on Hivee")
-    if unit.startgg_slug:
+    manual = store.manual_parent(unit.program["id"], event["id"])
+    if manual is not None:
+        parent = event_paths(store.dir).get(manual)
+        if not parent:
+            raise Wait(f"the start.gg event {manual} set in {MANUAL_PARENTS} is not downloaded yet")
+    elif unit.startgg_slug:
         eid = startgg.event_id(unit.startgg_slug)
         parent = event_paths(store.dir).get(int(eid)) if eid else None
         if not parent:
@@ -689,6 +710,10 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     pdir = Path(parent)
     if not (pdir / "attr.json").exists():
         raise Wait(f"{parent} has no attr.json yet")
+    parent_attr = json.loads((pdir / "attr.json").read_text(encoding="utf-8"))
+    checked = manual is None and (unit.startgg_slug or unit.by_name)    # set by hand: trusted as it is
+    if checked and abs((parent_attr.get("timestamp") or 0) - (to_unix(event["starts_at"]) or 0)) > PARENT_DAYS * 86400:
+        raise Skip(f"{parent} is not held within {PARENT_DAYS} days of the event")
     vdir = pdir / "class_phases" / f"{unit.letter}_virtual"
     sgg_sets, sgg_groups = startgg_class_progress(pdir, unit.letter, cls.class_letter)
     if sgg_sets or ((vdir / "attr.json").exists() and not (vdir / SOURCE_FILE).exists()):
@@ -701,18 +726,24 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     entered = main_event_uids(pdir)
     placed = {r["participant_id"] for r in placed_rows(standings)}
     strangers = {p for p, uid in links.items() if uid not in entered and p in placed}
-    if unit.by_name and strangers and len(strangers) > (1 - MIN_PARENT_OVERLAP) * sum(1 for p in links if p in placed):
+    need = MIN_PARENT_OVERLAP if unit.by_name else MIN_SLUG_OVERLAP      # a slug set on Hivee is trusted more than a name
+    if checked and strangers and len(strangers) > (1 - need) * sum(1 for p in links if p in placed):
         raise Skip(f"{len(strangers)} of its linked players did not enter {parent}: not the class of that event")
     links = {p: uid for p, uid in links.items() if p not in strangers}
     # players who did not link start.gg on Hivee: found among the entrants of the main event (a class is drawn from it)
     ids = {ph["id"] for ph in unit.phases}
+    before = {}
+    if (vdir / SOURCE_FILE).exists():
+        try:
+            before = json.loads((vdir / SOURCE_FILE).read_text(encoding="utf-8")).get("auto_links") or {}
+        except ValueError:
+            before = {}
     auto = match_in_main([e for e in entrants if any(q["program_id"] in ids for q in e["programs"])],
-                         links, entered, store.users())
+                         links, entered, store.users(), before)
     links = {**links, **auto}
     rows = [r for r in placed_rows(standings) if r["participant_id"] not in strangers]
     table = [r for r in standings_from(rows, links) if r["user_id"] is not None]
     check_linked(len(table), len(rows))
-    parent_attr = json.loads((pdir / "attr.json").read_text(encoding="utf-8"))
     attr = virtual_attr(parent_attr, unit.letter, cls.CLASS_LETTERS, cls.class_virtual_event_name, len(rows))
     nodes = set_nodes(unit, -attr["event_id"], matches, entrants, links, phase_name=f"{unit.letter}クラス")
     # learned as sets of the parent event by the ranking build, which needs both players
@@ -724,7 +755,10 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     store.place(row, event, vdir.as_posix())
     # hivee.json (the owner mark) first: a run cut short leaves a directory this script still knows as its own
     store.put(vdir / SOURCE_FILE, _pretty({"hivee_event_id": event["id"], "hivee_program_id": unit.program["id"],
-                                           "url": event["url"], "parent_event_id": parent_attr.get("event_id")}))
+                                           "url": event["url"], "parent_event_id": parent_attr.get("event_id"),
+                                           # entrants tied by match_in_main (Hivee participant id → start.gg user id, no
+                                           # names): kept so that a later change of a tag does not move them
+                                           "auto_links": dict(sorted(auto.items()))}))
     store.put(vdir / "attr.json", _pretty(attr))
     store.put(vdir / "standings.json", _compact(table))
     store.put(vdir / "matches.json", _compact([]))
@@ -740,11 +774,20 @@ def _tag_key(name) -> str:
     return "".join(ch for ch in t if ch.isalnum())
 
 
-def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[int], users: dict) -> dict[str, int]:
+def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[int], users: dict,
+                  before: dict | None = None) -> dict[str, int]:
     """Entrants of a class who did not link start.gg on Hivee, tied to a player of its main event: by the same Discord
     account, else the same X account, else the same name (the gamer tag without the sponsor prefix). A key that fits more than
-    one player of the main event, or a player two entrants fit, ties nobody. Only players of the main event not yet taken."""
-    free = [u for u in sorted(main_uids - set(links.values())) if u in users]
+    one player of the main event, or a player two entrants fit, ties nobody. Only entrants without any start.gg link on Hivee
+    (a link of their own is never replaced, also when it was left out) and players of the main event nobody linked.
+    before: what an earlier run tied ({participant id: uid}); it stays while it still holds."""
+    claimed = {int(e["startgg_user_id"]) for e in entrants if e.get("startgg_user_id") is not None} | set(links.values())
+    candidates = [e for e in entrants if e.get("startgg_user_id") is None and e["id"] not in links and not e.get("is_team")]
+    kept = {p: int(u) for p, u in (before or {}).items()
+            if int(u) in main_uids and int(u) not in claimed and any(e["id"] == p for e in candidates)}
+    claimed |= set(kept.values())
+    candidates = [e for e in candidates if e["id"] not in kept]
+    free = [u for u in sorted(main_uids - claimed) if u in users]
     keys = (
         (lambda e: str(e.get("discord_user_id") or ""), lambda u: str(u.get("discord_id") or "")),
         (lambda e: str(e.get("x_handle") or "").lstrip("@").casefold(), lambda u: str(u.get("x_name") or "").lstrip("@").casefold()),
@@ -759,9 +802,7 @@ def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[in
                 m.setdefault(k, set()).add(uid)
         index.append(m)
     found: dict[str, int] = {}
-    for e in entrants:
-        if e["id"] in links or e.get("is_team"):
-            continue
+    for e in candidates:
         for (ekey, _), m in zip(keys, index):
             k = ekey(e)
             if k and k in m:
@@ -771,7 +812,7 @@ def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[in
     taken: dict[int, int] = {}
     for uid in found.values():
         taken[uid] = taken.get(uid, 0) + 1
-    return {p: uid for p, uid in found.items() if taken[uid] == 1}
+    return {**kept, **{p: uid for p, uid in found.items() if taken[uid] == 1}}
 
 
 def one_account_once(unit: Unit, entrants: list[dict], links: dict[str, int], name: str) -> dict[str, int]:
@@ -788,33 +829,53 @@ def one_account_once(unit: Unit, entrants: list[dict], links: dict[str, int], na
     return {p: uid for p, uid in links.items() if uid not in doubled}
 
 
-def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> set[str]:
-    """Write one listed Hivee event. Returns the program ids whose files stay."""
+def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> tuple[set[str], int]:
+    """Write one listed Hivee event. Returns the program ids whose files stay, and the number of warnings."""
     label = f"{one_line(listed['title'])} ({listed['url']})"
+    keep_waiting: set[str] = set()
     if listed["status"] != "published" or listed["venue_type"] == "online" or not listed["starts_at"]:
         print(f"  skip {label}: {listed['status']}, {listed['venue_type']}")
-        return set()
+        return set(), 0
     region = utils.country_code2region((listed.get("country") or DEFAULT_COUNTRY).upper())
     if region != store.region.replace("_", " "):
         print(f"  skip {label}: held in {region}")
-        return set()
+        return set(), 0
     if listed["progress"] != "ended":
         # reopened (an organiser correcting a result) or not over yet: what was ingested stays until it ends again
-        return {pid for pid, r in store.registry.items() if r["hivee_event_id"] == listed["id"]}
+        return {pid for pid, r in store.registry.items() if r["hivee_event_id"] == listed["id"]}, 0
     provided = {p["id"] for p in listed["programs"]}
-    event = api.get(f"/events/{listed['id']}")["data"]
+    try:
+        event = api.get(f"/events/{listed['id']}")["data"]
+    except requests.HTTPError as e:
+        if getattr(e.response, "status_code", None) == 404:
+            raise Gone() from None       # withdrawn between the listing and now (only this 404 means that)
+        raise
     entrants = api.get(f"/events/{listed['id']}/entrants")["data"]
     matches = api.get(f"/events/{listed['id']}/matches")["data"]
-    standings = {p["id"]: api.get(f"/programs/{p['id']}/standings")["data"] for p in event["programs"]
-                 if p["id"] in provided and p["format"] in BRACKET_TYPE}
+    standings = {}
+    for p in event["programs"]:
+        if p["id"] in provided and p["format"] in BRACKET_TYPE:
+            try:
+                standings[p["id"]] = api.get(f"/programs/{p['id']}/standings")["data"]
+            except requests.HTTPError as e:
+                if getattr(e.response, "status_code", None) != 404:
+                    raise
+                print(f"  wait {label} / {one_line(p.get('title'))}: no standings yet")
+                keep_waiting.add(p["id"])         # a program without standings (yet): what it had stays
     plan = plan_units(event["programs"], provided, standings, cls.CLASS_LETTERS, event.get("title"))
     for p, why in plan.skipped:
         print(f"  skip {label} / {one_line(p['title'])}: {why}")
     linked = {e["id"]: int(e["startgg_user_id"]) for e in entrants if e["startgg_user_id"] is not None}
-    known = store.known_users(set(linked.values()), startgg.user)
+    # ask start.gg only about players of the brackets to write (A-7)
+    in_units = {q for u in plan.units for q in {ph["id"] for ph in u.phases}}
+    wanted = {uid for e in entrants if e["id"] in linked and any(q["program_id"] in in_units for q in e["programs"])
+              for uid in [linked[e["id"]]]}
+    known = store.known_users(wanted, startgg.user)
     links = {p: uid for p, uid in linked.items() if uid in known}
     teams = {q["program_id"] for e in entrants if e["is_team"] for q in e["programs"]}
-    keep: set[str] = set()
+    keep: set[str] = set(keep_waiting)
+    warns = 0
+    ended_ago = clock.now_ts() - (to_unix(event.get("ends_at")) or to_unix(event["starts_at"]) or 0)
     for unit in plan.units:
         name = f"{label} / {one_line(unit.program['title'])}"
         st = standings[unit.program["id"]]
@@ -832,10 +893,14 @@ def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> set
             print(f"  ok   {name}: {done}")
         except Wait as e:
             keep.add(unit.program["id"])
-            print(f"  wait {name}: {e}")
+            if ended_ago > WAIT_WARN_HOURS * 3600:
+                print(f"  WARN {name}: still waiting {ended_ago // 3600}h after the event ended: {e}")
+                warns += 1
+            else:
+                print(f"  wait {name}: {e}")
         except Skip as e:
             print(f"  skip {name}: {e}")
-    return keep
+    return keep, warns
 
 
 def window_start(days: int, since: dt.date | None = None) -> dt.datetime:
@@ -871,12 +936,14 @@ def run(api: HiveeApi, store: Store, startgg, cls, days: int, since_day: dt.date
     warnings = 0
     for listed in events:
         try:
-            keep |= ingest_event(api, store, listed, startgg, cls)
+            got, warns = ingest_event(api, store, listed, startgg, cls)
+            keep |= got
+            warnings += warns
+        except Gone:
+            continue
         except Exception as e:      # one event must not stop the others: keep what it had and retry next run
             # never print the exception text: keep anything credential-related out of the (public) Actions log
             status = getattr(getattr(e, "response", None), "status_code", None)
-            if status == 404:       # withdrawn between the listing and now
-                continue
             print(f"  WARN {one_line(listed.get('title'))} ({listed.get('id')}): {type(e).__name__}"
                   f"{f' HTTP {status}' if status else ''} — next run retries")
             warnings += 1
