@@ -371,6 +371,26 @@ class RunTests(unittest.TestCase):
             self.run_once(FakeApi(weekly()))
             self.assertNotEqual(self.files(), [])
 
+    def test_since_goes_back_before_the_first_day(self):
+        # a run by hand with --since takes what a scheduled run leaves out (weekly() starts on 12-05 13:00 JST)
+        jst = dt.timezone(dt.timedelta(hours=9))
+        with mock.patch.object(hv, "FIRST_DAY", dt.datetime(2026, 12, 9, tzinfo=jst)):
+            out = io.StringIO()
+            self.store = hv.Store("Japan")
+            api = FakeApi(weekly())
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(hv.run(api, self.store, self.startgg, CLS, 14, dt.date(2026, 12, 1)), 0)
+            self.assertEqual(api.starts_after, "2026-11-30T15:00:00Z")
+            self.assertNotEqual(self.files(), [])
+            # the next scheduled run does not remove it (it is before that run's window)
+            before = self.files()
+            self.run_once(FakeApi())
+            self.assertEqual(self.files(), before)
+
+    def test_since_is_a_day(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            hv.main(["--region", "Japan", "--since", "12/01"])
+
     def test_older_events_are_not_touched(self):
         self.run_once(FakeApi(weekly()))
         before = self.files()

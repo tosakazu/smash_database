@@ -23,11 +23,12 @@ id once and for all, counting up from ID_BASE (far above start.gg's, small enoug
 ids). An id is never reused, also after the organiser withdrew the event.
 
 Every run re-reads the events of the last --days days and writes only what changed, so corrections made on Hivee are picked
-up and a run with no news touches no file. Events that started before FIRST_DAY are never taken, whatever --days says: the
-results from before the ingestion began stay out. What is no longer provided within that window (switched off, made private,
-deleted, cancelled) is removed again.
+up and a run with no news touches no file. A scheduled run never goes back before FIRST_DAY, whatever --days says. To take
+older events (or to re-read more than --days), run it once by hand with --since YYYY-MM-DD (JST): the window then starts on
+that day, also before FIRST_DAY. What is no longer provided within the window (switched off, made private, deleted,
+cancelled) is removed again.
 
-  HIVEE_PARTNER_KEY=... STARTGG_TOKEN=... python -m scripts.common.hivee_events --region Japan [--days 14] [--dry-run]
+  HIVEE_PARTNER_KEY=... STARTGG_TOKEN=... python -m scripts.common.hivee_events --region Japan [--days 14 | --since 2026-11-01] [--dry-run]
 
 Without HIVEE_PARTNER_KEY the script does nothing. STARTGG_TOKEN is used to look up players who are not in users.jsonl yet
 and the start.gg event behind startgg_event_slug. Run from the repository root.
@@ -62,7 +63,8 @@ SOURCE = "hivee"
 SOURCE_FILE = "hivee.json"        # in a class directory: which Hivee program it came from (as challonge.json)
 REGISTRY_FILE = "hivee.jsonl"
 ID_BASE = 100_000_000
-# Only events from this day on (JST), the day the ingestion begins. Past results are not added afterwards
+# The scheduled runs take events from this day on (JST), the day the ingestion begins. Older ones only with --since
+JST = dt.timezone(dt.timedelta(hours=9))
 FIRST_DAY = dt.datetime(2026, 12, 9, tzinfo=dt.timezone(dt.timedelta(hours=9)))
 MIN_LINKED = 2                    # the ranking build skips events with fewer players
 TIMEOUT = 60
@@ -635,8 +637,15 @@ def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> set
     return keep
 
 
-def run(api: HiveeApi, store: Store, startgg, cls, days: int) -> int:
-    since = max(dt.datetime.fromtimestamp(clock.now_ts() - days * 86400, tz=dt.timezone.utc), FIRST_DAY.astimezone(dt.timezone.utc))
+def window_start(days: int, since: dt.date | None = None) -> dt.datetime:
+    """Where the events to read begin (UTC). since (a JST day, given by hand) wins over days and FIRST_DAY."""
+    if since is not None:
+        return dt.datetime(since.year, since.month, since.day, tzinfo=JST).astimezone(dt.timezone.utc)
+    return max(dt.datetime.fromtimestamp(clock.now_ts() - days * 86400, tz=dt.timezone.utc), FIRST_DAY.astimezone(dt.timezone.utc))
+
+
+def run(api: HiveeApi, store: Store, startgg, cls, days: int, since_day: dt.date | None = None) -> int:
+    since = window_start(days, since_day)
     events = [e for e in api.events(since.strftime("%Y-%m-%dT%H:%M:%SZ")) if (to_unix(e["starts_at"]) or 0) >= since.timestamp()]
     print(f"[hivee] {len(events)} events provided since {since:%Y-%m-%d %H:%M} UTC")
     keep: set[str] = set()
@@ -666,6 +675,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", required=True, help="data region, e.g. Japan")
     ap.add_argument("--days", type=int, default=14, help="re-read the events that started in the last N days")
+    ap.add_argument("--since", type=dt.date.fromisoformat, default=None, metavar="YYYY-MM-DD",
+                    help="read the events that started on this day (JST) or later instead, also before FIRST_DAY (by hand)")
     ap.add_argument("--api-url", default=API_URL)
     ap.add_argument("--dry-run", action="store_true", help="read everything, write nothing")
     _cli.add_api_args(ap, max_retries=5, retry_delay=10)
@@ -678,7 +689,7 @@ def main(argv=None) -> int:
     cls = class_support(load_region_classifier(args.region))
     if cls is None:
         raise SystemExit(f"region {args.region} does not handle class brackets")
-    return run(HiveeApi(args.api_url, key), Store(args.region, args.dry_run), StartggLookup(args), cls, args.days)
+    return run(HiveeApi(args.api_url, key), Store(args.region, args.dry_run), StartggLookup(args), cls, args.days, args.since)
 
 
 if __name__ == "__main__":

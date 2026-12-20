@@ -363,8 +363,8 @@ in quick mode; Environment secret `HIVEE_PARTNER_KEY`, nothing happens without i
 
 **Which tournaments.** Public, offline singles events that have ended and whose organiser left "provide the results to SPSP"
 on. The setting is per program (a Hivee event holds programs: a pool stage, a final bracket, a B bracket, ...).
-Rating battles are never provided. Only events that start on `FIRST_DAY` (2026-12-09, JST) or later are taken: results
-from before the ingestion began are not added. An event with fewer than two players tied to start.gg is left out.
+Rating battles are never provided. The scheduled runs take only events that start on `FIRST_DAY` (2026-12-09, JST) or
+later. Older events are taken only by a run by hand with `--since YYYY-MM-DD` (workflow input `hivee_since`). An event with fewer than two players tied to start.gg is left out.
 
 **What is written.**
 
@@ -389,7 +389,7 @@ from the main event, as for every class). `path` is `null` once the event was re
 
 **Corrections.** Every run reads the events of the last 14 days again and writes only files whose content changed. An event
 that is no longer provided within that period (switched off, made private, cancelled) is removed. Later
-changes on Hivee are not picked up unless the script is run by hand with a larger `--days`.
+changes on Hivee are not picked up unless the script is run by hand with `--since` (or a larger `--days`).
 
 ## `derived.json`
 

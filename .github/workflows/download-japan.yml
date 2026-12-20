@@ -45,6 +45,10 @@ on:
         description: 軽量モード (24 時間以内に終わった未取り込みの大会の、COMPLETED の部門だけ。days は使わない)
         type: boolean
         default: false
+      hivee_since:
+        description: Hivee の大会をこの日 (YYYY-MM-DD、日本時間) 以降に始まったものから読み直す (取り込み開始日より前も可。空 = 直近 14 日)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -206,16 +210,17 @@ jobs:
             || echo "::warning::Challonge の下位クラスの取得が失敗 (次回また試す)"
 
       # Hivee (hivee.jp) で開かれた大会のうち、主催者が SPSP への結果の提供をオンにしているもの。終わった大会だけ書く。
-      # 取り込みの開始日 (hivee_events.py の FIRST_DAY) より前の大会は取り込まない。直近 14 日の大会は毎回読み直し、
-      # 変わったファイルだけ書く。HIVEE_PARTNER_KEY (Hivee が SPSP に発行したキー) が無ければ何もしない。
+      # 定期の回は取り込みの開始日 (hivee_events.py の FIRST_DAY) より前の大会を取り込まない。直近 14 日の大会は毎回読み直し、
+      # 変わったファイルだけ書く。遡って取るときは手動実行で hivee_since を指定する (その日以降を読む)。HIVEE_PARTNER_KEY (Hivee が SPSP に発行したキー) が無ければ何もしない。
       # start.gg のトークンは、users.jsonl にまだ居ない選手と、下位クラスの親の大会を調べるのに使う
       - name: Hivee の大会
         if: ${{ !inputs.quick }}
         env:
           HIVEE_PARTNER_KEY: ${{ secrets.HIVEE_PARTNER_KEY }}
           STARTGG_TOKEN: ${{ secrets.JP_STARTGG_TOKEN }}
+          HIVEE_SINCE: ${{ inputs.hivee_since }}
         run: |
-          python -u -m scripts.common.hivee_events --region Japan \
+          python -u -m scripts.common.hivee_events --region Japan ${HIVEE_SINCE:+--since "$HIVEE_SINCE"} \
             || echo "::warning::Hivee の大会の取得が失敗 (次回また試す)"
 
       # 大会アイコンの記録が無い大会 (手で足した大会など、download.py の一覧を通らなかったもの) を start.gg に聞いて埋める
