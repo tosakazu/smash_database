@@ -114,8 +114,9 @@ def user_node(uid):
 
 
 class PlanTests(unittest.TestCase):
-    def plan(self, programs, st, provided=None):
-        return hv.plan_units(programs, provided or {p["id"] for p in programs}, st, CLS.CLASS_LETTERS, CLS.class_letter)
+    def plan(self, programs, st, provided=None, event_title=None):
+        return hv.plan_units(programs, provided or {p["id"] for p in programs}, st, CLS.CLASS_LETTERS, CLS.class_letter,
+                             event_title)
 
     def units(self, plan):
         return [(u.program["id"], [p["id"] for p in u.phases], u.letter, u.parent_program_id) for u in plan.units]
@@ -124,6 +125,19 @@ class PlanTests(unittest.TestCase):
         d = weekly()
         plan = self.plan(d["event"]["programs"], d["standings"])
         self.assertEqual(self.units(plan), [("final", ["rr", "final"], None, None), ("b", ["b"], "B", "final")])
+
+    def test_class_event_without_a_startgg_event_is_not_a_tournament(self):
+        # "GGSMASH93 Bクラス" with one program "トーナメント" (2026-12-17): the B class of a start.gg tournament
+        programs = [program("t", "トーナメント", "double_elim")]
+        st = {"t": standings("t", {"p1": 1, "p2": 2})}
+        plan = self.plan(programs, st, event_title="GGSMASH93 Bトーナメント")   # (the region module reads "Bクラス")
+        self.assertEqual(plan.units, [])
+        self.assertIn("startgg_event_slug", plan.skipped[0][1])
+        self.assertEqual(len(self.plan(programs, st, event_title="GGSMASH93").units), 1)
+        # an event of its own that also runs a B bracket keeps its main bracket
+        d = weekly()
+        plan = self.plan(d["event"]["programs"], d["standings"], event_title="Weekly #1 (Bトーナメントあり)")
+        self.assertEqual([u.letter for u in plan.units], [None, "B"])
 
     def test_a_stage_that_is_not_provided_is_not_a_phase(self):
         d = weekly()
@@ -243,11 +257,11 @@ class RunTests(unittest.TestCase):
         self.startgg = mock.Mock()
         self.startgg.user.side_effect = user_node
 
-    def run_once(self, api, dry_run=False):
+    def run_once(self, api, dry_run=False, **kw):
         out = io.StringIO()
         self.store = hv.Store("Japan", dry_run)
         with contextlib.redirect_stdout(out):
-            self.assertEqual(hv.run(api, self.store, self.startgg, CLS, 14), 0)
+            self.assertEqual(hv.run(api, self.store, self.startgg, CLS, 14, **kw), 0)
         return out.getvalue()
 
     def load(self, path):
@@ -346,9 +360,53 @@ class RunTests(unittest.TestCase):
 
     def test_the_only_provided_event_switched_off(self):
         self.run_once(FakeApi(weekly()))
-        self.run_once(FakeApi())
+        before = self.files()
+        # an empty listing removes nothing (more likely an outage on Hivee's side)…
+        self.assertIn("nothing removed", self.run_once(FakeApi()))
+        self.assertEqual(self.files(), before)
+        # …unless it is confirmed by hand
+        self.run_once(FakeApi(), allow_withdraw=True)
         self.assertEqual((self.files(), self.lines("tournaments.jsonl")), ([], []))
         self.assertEqual({r["path"] for r in self.lines("hivee.jsonl")}, {None})
+
+    def test_many_events_gone_at_once_are_held(self):
+        evs = [weekly()]
+        for i in range(2, 6):
+            e = weekly()
+            self.rename(e, f"ev{i}", f"T{i}")
+            evs.append(e)
+        self.run_once(FakeApi(*evs))
+        before = self.files()
+        out = self.run_once(FakeApi(evs[0], evs[1]))          # 3 of 5 gone in one run
+        self.assertIn("3 events are no longer listed", out)
+        self.assertEqual(self.files(), before)
+        self.run_once(FakeApi(*evs[:4]))                       # 1 gone: removed as usual
+        self.assertFalse(any("/T5/" in f for f in self.files()))
+        self.assertTrue(any("/T4/" in f for f in self.files()))
+
+    def test_quick_takes_only_new_events_that_just_ended(self):
+        clock.set_now(1796551200)       # 2026-12-06T10:00:00Z, 24 h after weekly() ended
+        api = FakeApi(weekly())
+        self.run_once(api, quick=True)
+        self.assertEqual(api.starts_after, "2026-12-04T10:00:00Z")
+        self.assertTrue(Path(f"{EVENT}/決勝トーナメント/attr.json").exists())
+        # ingested: the next quick run reads only the listing
+        api = FakeApi(weekly())
+        api.get = mock.Mock(side_effect=AssertionError("read"))
+        self.run_once(api, quick=True)
+        # removes nothing, and leaves events that ended earlier to the regular run
+        before = self.files()
+        self.run_once(FakeApi(), quick=True)
+        self.assertEqual(self.files(), before)
+        clock.set_now(1796551200 + 3600)
+        other = weekly()
+        self.rename(other, "ev2", "Other")
+        self.run_once(FakeApi(weekly(), other), quick=True)
+        self.assertFalse(any("/Other/" in f for f in self.files()))
+
+    def test_quick_and_since_do_not_go_together(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            hv.main(["--region", "Japan", "--quick", "--since", "2026-12-01"])
 
     def test_failed_listing_removes_nothing(self):
         self.run_once(FakeApi(weekly()))
@@ -543,6 +601,26 @@ class ApiTests(unittest.TestCase):
             os.environ.pop("HIVEE_PARTNER_KEY", None)
             self.assertEqual(hv.main(["--region", "Japan"]), 0)
         self.assertIn("skipping", out.getvalue())
+
+
+class StartggSideTests(unittest.TestCase):
+    """The scripts that ask start.gg about what is on disk leave the Hivee events alone."""
+
+    def test_icon_backfill_knows_the_id_range(self):
+        from scripts.common.manual import backfill_tournament_images
+        self.assertEqual(backfill_tournament_images.HIVEE_ID_BASE, hv.ID_BASE)
+
+    def test_class_update_skips_hivee_events(self):
+        from scripts.common import update_class_data
+        with tempfile.TemporaryDirectory() as d:
+            today = clock.today()
+            for name, source in (("sgg", None), ("hv", "hivee")):
+                ed = Path(d, f"{today:%Y}", f"{today:%m}", f"{today:%d}", name, "Singles")
+                ed.mkdir(parents=True)
+                (ed / "attr.json").write_text(json.dumps({"event_id": 1, **({"source": source} if source else {})}), encoding="utf-8")
+                (ed / "matches.json").write_text(json.dumps({"data": [{"phase_name": "Bクラス"}]}), encoding="utf-8")
+            got = update_class_data.detect_unseparated(30, Path(d), lambda n: n == "Bクラス")
+            self.assertEqual([Path(p).parent.name for p in got], ["sgg"])
 
 
 class DeriveTests(unittest.TestCase):

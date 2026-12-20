@@ -26,9 +26,13 @@ Every run re-reads the events of the last --days days and writes only what chang
 up and a run with no news touches no file. A scheduled run never goes back before FIRST_DAY, whatever --days says. To take
 older events (or to re-read more than --days), run it once by hand with --since YYYY-MM-DD (JST): the window then starts on
 that day, also before FIRST_DAY. What is no longer provided within the window (switched off, made private, deleted,
-cancelled) is removed again.
+cancelled) is removed again, but never many at once: when the listing comes back empty, or MAX_WITHDRAW or more events would
+go in one run, nothing is removed and the run warns (a run by hand with --allow-withdraw removes them).
 
-  HIVEE_PARTNER_KEY=... STARTGG_TOKEN=... python -m scripts.common.hivee_events --region Japan [--days 14 | --since 2026-11-01] [--dry-run]
+--quick is the light run of the download workflow (every 15 minutes, as download.py --quick): only events that ended in the
+last QUICK_HOURS hours and are not ingested yet. It reads nothing else and removes nothing; the regular run does the rest.
+
+  HIVEE_PARTNER_KEY=... STARTGG_TOKEN=... python -m scripts.common.hivee_events --region Japan [--days 14 | --since 2026-11-01 | --quick] [--dry-run]
 
 Without HIVEE_PARTNER_KEY the script does nothing. STARTGG_TOKEN is used to look up players who are not in users.jsonl yet
 and the start.gg event behind startgg_event_slug. Run from the repository root.
@@ -66,6 +70,8 @@ ID_BASE = 100_000_000
 # The scheduled runs take events from this day on (JST), the day the ingestion begins. Older ones only with --since
 JST = dt.timezone(dt.timedelta(hours=9))
 FIRST_DAY = dt.datetime(2026, 12, 9, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+MAX_WITHDRAW = 3                  # this many events disappearing in one run is held as a likely outage
+QUICK_HOURS = 24                  # --quick: events that ended within this many hours
 MIN_LINKED = 2                    # the ranking build skips events with fewer players
 TIMEOUT = 60
 MAX_TRIES = 4
@@ -110,9 +116,12 @@ def title_letter(title: str | None, class_letter_fn) -> str | None:
     return (m.group(1) or m.group(2)).upper() if m else None
 
 
-def plan_units(programs: list[dict], provided: set[str], standings: dict[str, dict], class_letters, class_letter_fn) -> Plan:
-    """Which provided programs become which events. programs: GET /events/{id} programs; standings: by program id."""
+def plan_units(programs: list[dict], provided: set[str], standings: dict[str, dict], class_letters, class_letter_fn,
+               event_title: str | None = None) -> Plan:
+    """Which provided programs become which events. programs: GET /events/{id} programs; standings: by program id.
+    event_title: a Hivee event named as a class ("GGSMASH93 Bクラス") holds the class of a tournament run elsewhere."""
     plan = Plan()
+    event_letter = title_letter(event_title, class_letter_fn)
     by_id = {p["id"]: p for p in programs}
     provided = {pid for pid in provided if pid in standings and by_id.get(pid, {}).get("format") in BRACKET_TYPE}
     # a program whose result is already part of a later one's combined standings is a phase of that one
@@ -137,6 +146,11 @@ def plan_units(programs: list[dict], provided: set[str], standings: dict[str, di
             lowers.append((p, letter))
         else:
             mains.append(Unit(p, phases_of(p)))
+    if event_letter and mains and not lowers and not plan.units:
+        # nothing in the event is a class of these brackets, yet the event is named as a class: the class of a tournament
+        # run elsewhere. Without startgg_event_slug it is not known which start.gg event it belongs to → not a tournament
+        plan.skipped += [(u.program, f"the event is named as class {event_letter} but has no startgg_event_slug") for u in mains]
+        mains = []
     # a class goes after the main event it belongs to
     plan.units = mains + plan.units
 
@@ -607,7 +621,7 @@ def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> set
     matches = api.get(f"/events/{listed['id']}/matches")["data"]
     standings = {p["id"]: api.get(f"/programs/{p['id']}/standings")["data"] for p in event["programs"]
                  if p["id"] in provided and p["format"] in BRACKET_TYPE}
-    plan = plan_units(event["programs"], provided, standings, cls.CLASS_LETTERS, cls.class_letter)
+    plan = plan_units(event["programs"], provided, standings, cls.CLASS_LETTERS, cls.class_letter, event.get("title"))
     for p, why in plan.skipped:
         print(f"  skip {label} / {one_line(p['title'])}: {why}")
     linked = {e["id"]: int(e["startgg_user_id"]) for e in entrants if e["startgg_user_id"] is not None}
@@ -644,10 +658,27 @@ def window_start(days: int, since: dt.date | None = None) -> dt.datetime:
     return max(dt.datetime.fromtimestamp(clock.now_ts() - days * 86400, tz=dt.timezone.utc), FIRST_DAY.astimezone(dt.timezone.utc))
 
 
-def run(api: HiveeApi, store: Store, startgg, cls, days: int, since_day: dt.date | None = None) -> int:
-    since = window_start(days, since_day)
+def quick_targets(events: list[dict], store: Store) -> list[dict]:
+    """--quick: ended in the last QUICK_HOURS hours, and a provided program of it is not ingested yet."""
+    cutoff = clock.now_ts() - QUICK_HOURS * 3600
+    out = []
+    for e in events:
+        end = to_unix(e.get("ends_at")) or to_unix(e["starts_at"]) or 0
+        if e.get("progress") != "ended" or end < cutoff:
+            continue
+        if any(not (store.registry.get(p["id"]) or {}).get("path") for p in e.get("programs") or []):
+            out.append(e)
+    return out
+
+
+def run(api: HiveeApi, store: Store, startgg, cls, days: int, since_day: dt.date | None = None,
+        quick: bool = False, allow_withdraw: bool = False) -> int:
+    since = window_start(2 if quick else days, since_day)
     events = [e for e in api.events(since.strftime("%Y-%m-%dT%H:%M:%SZ")) if (to_unix(e["starts_at"]) or 0) >= since.timestamp()]
     print(f"[hivee] {len(events)} events provided since {since:%Y-%m-%d %H:%M} UTC")
+    if quick:
+        events = quick_targets(events, store)
+        print(f"[hivee] quick: {len(events)} ended in the last {QUICK_HOURS}h and not ingested yet")
     keep: set[str] = set()
     warnings = 0
     for listed in events:
@@ -662,7 +693,15 @@ def run(api: HiveeApi, store: Store, startgg, cls, days: int, since_day: dt.date
                   f"{f' HTTP {status}' if status else ''} — next run retries")
             warnings += 1
             keep |= {pid for pid, r in store.registry.items() if r["hivee_event_id"] == listed.get("id")}
-    gone = [r for pid, r in store.registry.items() if r["path"] and pid not in keep and to_unix(r["starts_at"]) >= since.timestamp()]
+    gone = [] if quick else \
+        [r for pid, r in store.registry.items() if r["path"] and pid not in keep and to_unix(r["starts_at"]) >= since.timestamp()]
+    gone_events = {r["hivee_event_id"] for r in gone}
+    if gone and not allow_withdraw and (not events or len(gone_events) >= MAX_WITHDRAW):
+        # an empty listing or many events gone at once is more likely a fault on Hivee's side than organisers' decisions
+        print(f"  WARN {len(gone_events)} events are no longer listed{' (the listing is empty)' if not events else ''}: "
+              f"nothing removed. If that is right, run by hand with --allow-withdraw")
+        warnings += 1
+        gone = []
     for r in sorted(gone, key=lambda r: r["event_id"] is not None):     # classes before the main event they are in
         print(f"  gone {r['path']}: no longer provided on Hivee")
         store.withdraw(r)
@@ -677,10 +716,15 @@ def main(argv=None) -> int:
     ap.add_argument("--days", type=int, default=14, help="re-read the events that started in the last N days")
     ap.add_argument("--since", type=dt.date.fromisoformat, default=None, metavar="YYYY-MM-DD",
                     help="read the events that started on this day (JST) or later instead, also before FIRST_DAY (by hand)")
+    ap.add_argument("--quick", action="store_true", help=f"only events that ended in the last {QUICK_HOURS}h and are not ingested yet")
+    ap.add_argument("--allow-withdraw", action="store_true",
+                    help=f"remove what is no longer provided even if the listing is empty or {MAX_WITHDRAW}+ events went at once")
     ap.add_argument("--api-url", default=API_URL)
     ap.add_argument("--dry-run", action="store_true", help="read everything, write nothing")
     _cli.add_api_args(ap, max_retries=5, retry_delay=10)
     args = ap.parse_args(argv)
+    if args.quick and args.since:
+        ap.error("--quick and --since do not go together")
     key = os.environ.get("HIVEE_PARTNER_KEY")
     if not key:
         print("HIVEE_PARTNER_KEY is not set — skipping Hivee events")
@@ -689,7 +733,8 @@ def main(argv=None) -> int:
     cls = class_support(load_region_classifier(args.region))
     if cls is None:
         raise SystemExit(f"region {args.region} does not handle class brackets")
-    return run(HiveeApi(args.api_url, key), Store(args.region, args.dry_run), StartggLookup(args), cls, args.days, args.since)
+    return run(HiveeApi(args.api_url, key), Store(args.region, args.dry_run), StartggLookup(args), cls, args.days, args.since,
+               quick=args.quick, allow_withdraw=args.allow_withdraw)
 
 
 if __name__ == "__main__":

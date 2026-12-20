@@ -23,6 +23,7 @@ from scripts.common import _cli, tournament_images, utils  # noqa: E402
 
 BATCH = 50          # aliases per request (each alias is a tournament with one image list)
 REQUEST_DELAY = 0.8  # seconds between requests (start.gg allows 80 requests / minute)
+HIVEE_ID_BASE = 100_000_000   # = hivee_events.ID_BASE (not imported: that module needs requests and the region code)
 
 
 def build_query(tournament_ids):
@@ -60,7 +61,8 @@ def main():
     tournaments = utils.read_tournaments_jsonl(args.tournament_file_path)
     path = tournament_images.images_path_for(args.tournament_file_path)
     index = tournament_images.load(path)
-    targets = sorted(int(t) for t in tournaments if args.all or int(t) not in index)
+    # tournaments run on Hivee are not on start.gg (their ids count from hivee_events.ID_BASE; hivee_events records the icon)
+    targets = sorted(int(t) for t in tournaments if (args.all or int(t) not in index) and int(t) < HIVEE_ID_BASE)
     if args.limit is not None:
         targets = targets[:args.limit]
     print(f"tournaments: {len(tournaments)}  already recorded: {len(index)}  to check: {len(targets)}", flush=True)

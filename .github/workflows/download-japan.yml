@@ -210,17 +210,21 @@ jobs:
             || echo "::warning::Challonge の下位クラスの取得が失敗 (次回また試す)"
 
       # Hivee (hivee.jp) で開かれた大会のうち、主催者が SPSP への結果の提供をオンにしているもの。終わった大会だけ書く。
-      # 定期の回は取り込みの開始日 (hivee_events.py の FIRST_DAY) より前の大会を取り込まない。直近 14 日の大会は毎回読み直し、
-      # 変わったファイルだけ書く。遡って取るときは手動実行で hivee_since を指定する (その日以降を読む)。HIVEE_PARTNER_KEY (Hivee が SPSP に発行したキー) が無ければ何もしない。
+      # 軽量の回 (15 分ごと) は、24 時間以内に終わってまだ取り込んでいない大会だけ (start.gg の --quick と同じ)。
+      # 通常の回は直近 14 日の大会を毎回読み直し、変わったファイルだけ書く (Hivee での訂正・取り消しを拾う)。
+      # 定期の回は取り込みの開始日 (hivee_events.py の FIRST_DAY) より前の大会を取り込まない。遡って取るときは
+      # 手動実行で hivee_since を指定する (その日以降を読む)。一覧が空・一度に 3 大会以上消える回は消さずに警告する。
+      # HIVEE_PARTNER_KEY (Hivee が SPSP に発行したキー) が無ければ何もしない。
       # start.gg のトークンは、users.jsonl にまだ居ない選手と、下位クラスの親の大会を調べるのに使う
       - name: Hivee の大会
-        if: ${{ !inputs.quick }}
         env:
           HIVEE_PARTNER_KEY: ${{ secrets.HIVEE_PARTNER_KEY }}
           STARTGG_TOKEN: ${{ secrets.JP_STARTGG_TOKEN }}
           HIVEE_SINCE: ${{ inputs.hivee_since }}
+          QUICK: ${{ inputs.quick }}
         run: |
-          python -u -m scripts.common.hivee_events --region Japan ${HIVEE_SINCE:+--since "$HIVEE_SINCE"} \
+          if [ "$QUICK" = true ]; then mode=(--quick); elif [ -n "$HIVEE_SINCE" ]; then mode=(--since "$HIVEE_SINCE"); else mode=(); fi
+          python -u -m scripts.common.hivee_events --region Japan "${mode[@]}" \
             || echo "::warning::Hivee の大会の取得が失敗 (次回また試す)"
 
       # 大会アイコンの記録が無い大会 (手で足した大会など、download.py の一覧を通らなかったもの) を start.gg に聞いて埋める
