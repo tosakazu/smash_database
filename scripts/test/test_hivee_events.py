@@ -115,8 +115,7 @@ def user_node(uid):
 
 class PlanTests(unittest.TestCase):
     def plan(self, programs, st, provided=None, event_title=None):
-        return hv.plan_units(programs, provided or {p["id"] for p in programs}, st, CLS.CLASS_LETTERS, CLS.class_letter,
-                             event_title)
+        return hv.plan_units(programs, provided or {p["id"] for p in programs}, st, CLS.CLASS_LETTERS, event_title)
 
     def units(self, plan):
         return [(u.program["id"], [p["id"] for p in u.phases], u.letter, u.parent_program_id) for u in plan.units]
@@ -130,7 +129,7 @@ class PlanTests(unittest.TestCase):
         # "GGSMASH93 Bクラス" with one program "トーナメント" (2026-12-17): the B class of a start.gg tournament
         programs = [program("t", "トーナメント", "double_elim")]
         st = {"t": standings("t", {"p1": 1, "p2": 2})}
-        plan = self.plan(programs, st, event_title="GGSMASH93 Bトーナメント")   # (the region module reads "Bクラス")
+        plan = self.plan(programs, st, event_title="GGSMASH93 Bクラス")
         self.assertEqual([(u.letter, u.by_name) for u in plan.units], [("B", True)])
         self.assertEqual([(u.letter, u.by_name) for u in self.plan(programs, st, event_title="GGSMASH93").units], [(None, False)])
         # "上野スマコミ#611（Bクラス）" / "Bクラストーナメント": a class bracket and nothing else
@@ -141,6 +140,19 @@ class PlanTests(unittest.TestCase):
         d = weekly()
         plan = self.plan(d["event"]["programs"], d["standings"], event_title="Weekly #1 (Bトーナメントあり)")
         self.assertEqual([u.letter for u in plan.units], [None, "B"])
+
+    def test_pools_alone_are_not_a_tournament(self):
+        # pools and a B bracket provided, the final switched off: the pools are not a tournament (and B has no main)
+        d = weekly()
+        plan = self.plan(d["event"]["programs"], d["standings"], {"rr", "b"})
+        self.assertEqual(plan.units, [])
+        self.assertIn("not provided", dict((p["id"], w) for p, w in plan.skipped)["rr"])
+
+    def test_pools_are_a_phase_also_without_combined_standings(self):
+        d = weekly()
+        d["standings"]["final"] = standings("final", {f"p{i}": i for i in range(1, 5)})       # combined: false
+        plan = self.plan(d["event"]["programs"], d["standings"])
+        self.assertEqual(self.units(plan), [("final", ["rr", "final"], None, None), ("b", ["b"], "B", "final")])
 
     def test_a_stage_that_is_not_provided_is_not_a_phase(self):
         d = weekly()
@@ -182,8 +194,10 @@ class PlanTests(unittest.TestCase):
     def test_title_letter(self):
         for title, want in (("Bトーナメント", "B"), ("Ｃトナメ", "C"), ("トーナメントD", "D"), ("Bクラス", "B"), ("e bracket", "E"),
                             ("決勝トーナメント", None), ("Sub tournament", None), ("決勝トーナメントA", None), ("本戦", None),
-                            ("トーナメントby運営", None), (None, None)):
-            self.assertEqual(hv.title_letter(title, CLS.class_letter if title else lambda t: None), want, title)
+                            ("トーナメントby運営", None), (None, None), ("GGSMASH93 Bクラス", "B"), ("（Ｂクラス）", "B"),
+                            ("High Class Tournament", None), ("World Class", None), ("Big Class", None),
+                            ("スマブラトーナメント E-sports cup", None), ("C class", "C")):
+            self.assertEqual(hv.title_letter(title), want, title)
 
 
 class SetTests(unittest.TestCase):
@@ -248,11 +262,16 @@ class RunTests(unittest.TestCase):
         cwd = os.getcwd()
         self.addCleanup(os.chdir, cwd)
         os.chdir(tmp.name)
+        self.now = NOW
         clock.set_now(NOW)
         self.addCleanup(clock.set_now, None)
         first_day = mock.patch.object(hv, "FIRST_DAY", dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc))
         first_day.start()
         self.addCleanup(first_day.stop)
+        # the fixtures are small: the share of linked players has its own test
+        ratio = mock.patch.object(hv, "MIN_LINKED_RATIO", 0)
+        ratio.start()
+        self.addCleanup(ratio.stop)
         self.dir = Path("data/startgg/Japan")
         self.dir.mkdir(parents=True)
         (self.dir / "tournaments.jsonl").write_text("", encoding="utf-8")
@@ -266,6 +285,13 @@ class RunTests(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(hv.run(api, self.store, self.startgg, CLS, 14, **kw), 0)
         return out.getvalue()
+
+    def run_gone(self, api, **kw):
+        """Two regular runs MISSING_GRACE apart: what is missing in both is removed."""
+        first = self.run_once(api, **kw)
+        self.now += hv.MISSING_GRACE
+        clock.set_now(self.now)
+        return first + self.run_once(api, **kw)
 
     def load(self, path):
         return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -341,7 +367,9 @@ class RunTests(unittest.TestCase):
         self.rename(other, "ev2", "Other")
         self.run_once(FakeApi(weekly(), other))
         self.assertEqual([t["tournament_id"] for t in self.lines("tournaments.jsonl")], [100000001, 100000002])
-        self.run_once(FakeApi(weekly()))               # Other is no longer provided
+        self.assertIn("miss ", self.run_once(FakeApi(weekly())))        # Other is no longer provided: kept once…
+        self.assertTrue(any("/Other/" in f for f in self.files()))
+        self.run_gone(FakeApi(weekly()))                                 # …and removed when still missing
         self.assertFalse(any("/Other/" in f for f in self.files()))
         self.assertEqual([t["name"] for t in self.lines("tournaments.jsonl")], ["Weekly #1"])
         self.assertEqual([i["tournament_id"] for i in self.lines("tournament_images.jsonl")], [100000001])
@@ -357,7 +385,7 @@ class RunTests(unittest.TestCase):
         self.run_once(FakeApi(weekly()))
         d = weekly()
         d["provided"] = {"rr", "final"}
-        self.run_once(FakeApi(d))
+        self.run_gone(FakeApi(d))
         self.assertFalse(any("class_phases" in f for f in self.files()))
         self.assertTrue(Path(f"{EVENT}/決勝トーナメント/attr.json").exists())
 
@@ -365,7 +393,7 @@ class RunTests(unittest.TestCase):
         self.run_once(FakeApi(weekly()))
         before = self.files()
         # an empty listing removes nothing (more likely an outage on Hivee's side)…
-        self.assertIn("nothing removed", self.run_once(FakeApi()))
+        self.assertIn("nothing removed", self.run_gone(FakeApi()))
         self.assertEqual(self.files(), before)
         # …unless it is confirmed by hand
         self.run_once(FakeApi(), allow_withdraw=True)
@@ -380,10 +408,10 @@ class RunTests(unittest.TestCase):
             evs.append(e)
         self.run_once(FakeApi(*evs))
         before = self.files()
-        out = self.run_once(FakeApi(evs[0], evs[1]))          # 3 of 5 gone in one run
+        out = self.run_gone(FakeApi(evs[0], evs[1]))          # 3 of 5 gone at once
         self.assertIn("3 events are no longer listed", out)
         self.assertEqual(self.files(), before)
-        self.run_once(FakeApi(*evs[:4]))                       # 1 gone: removed as usual
+        self.run_gone(FakeApi(*evs[:4]))                       # 1 gone: removed as usual
         self.assertFalse(any("/T5/" in f for f in self.files()))
         self.assertTrue(any("/T4/" in f for f in self.files()))
 
@@ -396,7 +424,8 @@ class RunTests(unittest.TestCase):
         # ingested: the next quick run reads only the listing
         api = FakeApi(weekly())
         api.get = mock.Mock(side_effect=AssertionError("read"))
-        self.run_once(api, quick=True)
+        self.assertIn("warnings 0", self.run_once(api, quick=True))
+        api.get.assert_not_called()
         # removes nothing, and leaves events that ended earlier to the regular run
         before = self.files()
         self.run_once(FakeApi(), quick=True)
@@ -410,6 +439,92 @@ class RunTests(unittest.TestCase):
     def test_quick_and_since_do_not_go_together(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             hv.main(["--region", "Japan", "--quick", "--since", "2026-12-01"])
+
+    def test_reopened_event_stays(self):
+        self.run_once(FakeApi(weekly()))
+        before = self.files()
+        d = weekly()
+        d["event"]["progress"] = "live"        # the organiser reopened it to correct a result
+        self.run_gone(FakeApi(d))
+        self.assertEqual(self.files(), before)
+
+    def test_a_directory_written_by_something_else_is_never_removed(self):
+        self.run_once(FakeApi(weekly()))
+        vdir = Path(f"{EVENT}/決勝トーナメント/class_phases/B_virtual")
+        # Challonge took the class over (challonge_classes removes the directory and writes its own)
+        for f in vdir.iterdir():
+            f.unlink()
+        (vdir / "attr.json").write_text("{}", encoding="utf-8")
+        (vdir / "challonge.json").write_text("{}", encoding="utf-8")
+        out = self.run_gone(FakeApi(weekly()))
+        self.assertIn("already comes from", out)
+        self.assertEqual(sorted(p.name for p in vdir.iterdir()), ["attr.json", "challonge.json"])
+        self.assertTrue(Path(f"{EVENT}/決勝トーナメント/attr.json").exists())
+
+    def test_too_few_linked_players(self):
+        with mock.patch.object(hv, "MIN_LINKED_RATIO", 0.8):         # weekly(): 6 of 8 linked in the main event
+            out = self.run_once(FakeApi(weekly()))
+        self.assertIn("only 6 of 8 players linked", out)
+        self.assertEqual(self.files(), [])
+
+    def test_community_may_be_missing(self):
+        d = weekly()
+        d["event"]["community"] = None
+        self.assertIn("warnings 0", self.run_once(FakeApi(d)))
+        self.assertEqual(self.lines("tournament_images.jsonl")[0]["url"], None)
+
+    def test_one_account_linked_twice(self):
+        d = weekly()
+        d["entrants"][1]["startgg_user_id"] = 1001        # p2 linked the account p1 linked
+        out = self.run_once(FakeApi(d))
+        self.assertIn("linked by more than one entrant", out)
+        st = self.load(f"{EVENT}/決勝トーナメント/standings.json")["data"]
+        self.assertEqual([r["user_id"] for r in st][:2], [None, None])
+
+    def test_class_found_by_name(self):
+        parent = "data/startgg/Japan/events/2026/12/05/GG93/Singles"
+        Path(parent).mkdir(parents=True)
+        Path(parent, "attr.json").write_text(json.dumps(
+            {"event_id": 77, "tournament_name": "Shibuya G.G.Smash Weekly 93", "event_name": "Singles", "region": "Japan",
+             "place": {}, "offline": True, "timestamp": 100, "end_timestamp": 200, "url": "/tournament/gg93"}), encoding="utf-8")
+        Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": i, "user_id": 1000 + i} for i in range(1, 9)]}),
+                                                  encoding="utf-8")
+        d = weekly()
+        d["event"]["title"] = "GGSMASH93 Bクラス"
+        d["provided"] = {"b"}
+        d["event"]["programs"] = [program("b", "トーナメント", "single_elim")]
+        self.assertIn("no start.gg event to go under", self.run_once(FakeApi(d)))     # not downloaded yet: waits
+        (self.dir / "tournaments.jsonl").write_text(json.dumps(
+            {"tournament_id": 7, "name": "Shibuya G.G.Smash Weekly 93", "events": [{"event_id": 77, "event_name": "Singles",
+                                                                                     "path": parent}], "version": "1.0"}) + "\n",
+            encoding="utf-8")
+        self.run_once(FakeApi(d))
+        vdir = f"{parent}/class_phases/B_virtual"
+        self.assertEqual(self.load(f"{vdir}/standings.json"), [{"placement": 1, "user_id": 1005}, {"placement": 2, "user_id": 1007}])
+        # found once, it stays there even if the name matches two tournaments later
+        with open(self.dir / "tournaments.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"tournament_id": 8, "name": "GGSMASH 93 side", "events": [
+                {"event_id": 88, "event_name": "Singles", "path": "data/startgg/Japan/events/2026/12/05/X/Singles"}],
+                "version": "1.0"}) + "\n")
+        self.assertIn("files changed 0,", self.run_once(FakeApi(d)))
+        self.assertTrue(Path(vdir, "hivee.json").exists())
+
+    def test_class_found_by_name_needs_its_players_in_that_event(self):
+        parent = "data/startgg/Japan/events/2026/12/05/GG93/Singles"
+        Path(parent).mkdir(parents=True)
+        Path(parent, "attr.json").write_text(json.dumps({"event_id": 77, "tournament_name": "GG 93", "event_name": "Singles",
+                                                         "timestamp": 100, "url": "/t"}), encoding="utf-8")
+        Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": 1, "user_id": 1005}]}), encoding="utf-8")
+        (self.dir / "tournaments.jsonl").write_text(json.dumps(
+            {"tournament_id": 7, "name": "Shibuya G.G.Smash Weekly 93", "events": [{"event_id": 77, "event_name": "Singles",
+                                                                                     "path": parent}], "version": "1.0"}) + "\n",
+            encoding="utf-8")
+        d = weekly()
+        d["event"]["title"] = "GGSMASH93 Bクラス"
+        d["provided"] = {"b"}
+        d["event"]["programs"] = [program("b", "トーナメント", "single_elim")]
+        self.assertIn("not the class of that event", self.run_once(FakeApi(d)))      # 1007 never entered it
+        self.assertFalse(Path(parent, "class_phases").exists())
 
     def test_failed_listing_removes_nothing(self):
         self.run_once(FakeApi(weekly()))
@@ -618,6 +733,16 @@ class MatchParentTests(unittest.TestCase):
         self.assertEqual(hv.match_parent("GGSMASH93 Bクラス", ["2026/12/17"], self.T)[0], "e/events/2026/12/17/S93/Singles")
         self.assertEqual(hv.match_parent("6(日)上野スマコミ#611（Bクラス）", ["2026/12/06"], self.T)[0],
                          "e/events/2026/12/06/U611/シングルス")
+
+    def test_point_five_is_another_number(self):
+        # 上野スマコミ runs #519 and #519.5 on following days
+        t = {6: {"name": "7(月)上野スマコミ#611.5(オープン)", "events": [{"event_name": "Singles", "path": "e/events/2026/12/07/U6115/Singles"}]}}
+        self.assertIsNone(hv.match_parent("上野スマコミ#611（Bクラス）", ["2026/12/06", "2026/12/07"], t)[0])
+        self.assertEqual(hv.match_parent("上野スマコミ#611.5 Bクラス", ["2026/12/07"], t)[0], "e/events/2026/12/07/U6115/Singles")
+
+    def test_never_a_doubles_event(self):
+        t = {7: {"name": "りぷぶらSP15 サブイベント 【2on2】", "events": [{"event_name": "2on2", "path": "e/events/2026/12/12/R/2on2"}]}}
+        self.assertIsNone(hv.match_parent("りぷぶらSP15 Bクラス", ["2026/12/12"], t)[0])
 
     def test_not_found(self):
         self.assertIsNone(hv.match_parent("GGSMASH93 Bクラス", ["2026/12/10"], self.T)[0])      # another day: Weekly 92
