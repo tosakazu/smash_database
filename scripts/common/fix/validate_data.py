@@ -100,6 +100,9 @@ def validate_event_dir(event_dir: Path) -> tuple[List[str], List[str]]:
     if isinstance(attr, dict):
         num_entrants = attr.get("num_entrants")
 
+    # Events from Hivee: only players who linked their start.gg account have an id, so missing ids are normal there
+    ids_optional = isinstance(attr, dict) and attr.get("source") == "hivee"
+
     standings = payloads.get("standings.json", {}).get("data", [])
     seeds = payloads.get("seeds.json", {}).get("data", [])
     matches = payloads.get("matches.json", {}).get("data", [])
@@ -120,7 +123,7 @@ def validate_event_dir(event_dir: Path) -> tuple[List[str], List[str]]:
         else:
             ratio = 0
         if missing_users:
-            if ratio > MAX_MISSING_USER_RATIO_ERROR:
+            if ratio > MAX_MISSING_USER_RATIO_ERROR and not ids_optional:
                 errors.append(
                     f"{event_dir}: standings missing user_id ratio {ratio:.1%} exceeds threshold"
                 )
@@ -135,7 +138,7 @@ def validate_event_dir(event_dir: Path) -> tuple[List[str], List[str]]:
         missing_total = missing_winners + missing_losers
         if missing_total and matches:
             ratio = missing_total / (len(matches) * 2)
-            if ratio > MAX_MISSING_MATCH_ID_RATIO_ERROR:
+            if ratio > MAX_MISSING_MATCH_ID_RATIO_ERROR and not ids_optional:
                 errors.append(
                     f"{event_dir}: matches missing winner/loser ratio {ratio:.1%} exceeds threshold"
                 )

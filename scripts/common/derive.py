@@ -125,7 +125,12 @@ def derive_event(event_dir: Path, clf) -> dict | None:
     }
     ctx = SimpleNamespace(event_dir=event_dir, attr=attr, tname=tname, ename=ename,
                           phases=phases if isinstance(phases, dict) else None, class_phase_files=cp_files)
-    return clf.classify_event(base, ctx)
+    cur = clf.classify_event(base, ctx)
+    # The organiser declared the event restricted at the source (attr.restricted; events from Hivee). The region's name
+    # patterns cannot see that, and it belongs to this event, not to the whole tournament → the event-name flag
+    if cur is not None and attr.get("restricted") is True and isinstance(cur.get("names"), dict):
+        cur["names"]["restricted_ename"] = True
+    return cur
 
 
 def _inputs_mtime(event_dir: Path) -> float:
