@@ -11,6 +11,7 @@ data/startgg/<Region>/              one directory per region
 ├── tournaments.jsonl               or tournaments/<n>.jsonl once split (see "Shards" below)
 ├── tournament_images.jsonl         tournament icon URLs (the image files are not in this repository); or tournament_images/<n>.jsonl once split
 ├── upcoming_entrants.json          Japan: entrants of upcoming tournaments (fetch_upcoming_entrants + annotate_upcoming, by the download workflow)
+├── hivee.jsonl                     Japan: ids given to tournaments run on Hivee (see "Tournaments run on Hivee" below)
 ├── region_rules.json               the region's rules evaluated as data for the ranking build (derive.py)
 ├── users.jsonl                     or users/<n>.jsonl once split (see "Shards" below)
 ├── users_derived.jsonl             generated: prefecture per player (scripts/common/derive.py)
@@ -161,7 +162,10 @@ enters tournaments in two regions has a row in both regions' files; merge by `us
   When `startAt` is more than 3 days away from the real set times (organisers sometimes
   enter the announcement date or a placeholder), the downloader replaces the pair by
   the first and last set time (`corrected_event_window` in `download.py`).
-* `url` is the tournament path on start.gg (prefix `https://www.start.gg`).
+* `url` is the tournament path on start.gg (prefix `https://www.start.gg`). For a tournament run elsewhere it is the
+  absolute URL, so use it as it is when it starts with `http`.
+* `source` and `restricted` exist only on tournaments run on Hivee: `source` is `"hivee"`, `restricted` is the organiser's
+  own entry condition (`true` / `false`, `null` when not stated).
 * There is no `labels` field any more (removed 2026-09-09). It used to hold `game_rule`,
   `event_type` and `registration_type` from an LLM classifier that no longer runs, plus
   `is_class_virtual` / `class_letter` on virtual class events. Nothing read the first three,
@@ -350,6 +354,76 @@ does not overwrite an existing virtual directory (unless run with `--force`). A 
 after the data is pushed, it tells the Worker (`class_done`, secret `SPSP_CLASS_DONE_KEY`). If the TO deleted
 the class while it was being ingested, the Worker answers `status: "deleted"`; the directory is removed again
 and the removal is pushed.
+
+## Tournaments run on Hivee
+
+`scripts/common/hivee_events.py` reads the tournaments run on [Hivee](https://hivee.jp) from its public API
+(https://hivee.jp/api/v1/docs.md) with a partner key, and writes them in the formats above. Run by the Japan download
+workflow (Environment secret `HIVEE_PARTNER_KEY`, nothing happens without it), on the same cycle as start.gg: the quick run
+(every 15 minutes, `--quick`) takes events that ended in the last 24 hours and of which nothing is written yet; the regular
+run (every 3 hours) reads the events of the last 14 days again.
+
+**Which tournaments.** Public, offline singles events that have ended and whose organiser left "provide the results to SPSP"
+on. The setting is per program (a Hivee event holds programs: a pool stage, a final bracket, a B bracket, ...).
+Rating battles are never provided. The scheduled runs take only events that start on `FIRST_DAY` (2026-12-09, JST) or
+later; older events only a run by hand with `--since YYYY-MM-DD` (workflow input `hivee_since`). A bracket is left out
+when fewer than two of its placed players are tied to start.gg. A pool stage whose final is not provided is not a tournament of its own.
+
+**What is written.**
+
+* Each final bracket is one event. The pools that feed it are earlier phases of the same event, and the standings are the
+  combined ones. `attr.json` has `source: "hivee"`, an absolute `url` (always on `https://hivee.jp/`) and `restricted`
+  (`true` makes `derive.py` set `names.restricted_ename`). The venue is its name and prefecture only.
+* A lower bracket is a class bracket of its main event: `class_phases/<Letter>_virtual/` in the shape described under
+  "Class brackets run on Challonge" (`class_matches.json`, rows with `source: "hivee"`), with `hivee.json`
+  (`hivee_event_id`, `hivee_program_id`, `url`, `parent_event_id`, `auto_links`) in place of `challonge.json`. Its `attr.json`
+  has the Hivee event's `url` (the class page links to Hivee). The main event can also be a
+  start.gg event, when the entrants on Hivee were taken from it (`startgg_event_slug`); that event must start within 2 days
+  of the Hivee event and at least half of the class's linked players must have entered it. Players who did not enter the
+  main event are left out, and a class that start.gg or Challonge already provides is kept. A class entrant with no start.gg
+  link on Hivee at all is tied to a player of the main event nobody linked, by the same Discord account (verified by OAuth on
+  Hivee), else the same name (the gamer tag without the sponsor prefix, letters and digits, case folded), else the same X
+  account (entered by the player, not verified); a key that fits
+  two players, or a player two entrants fit, ties nobody. A link of the entrant's own is never replaced, also when it was
+  left out. What was tied is kept in `auto_links` (Hivee participant id → start.gg user id, no names) and stays on later runs
+  while that player is still free.
+* A Hivee event that is only a class (named "… Bクラス", or holding nothing but a class bracket) without
+  `startgg_event_slug` goes under the start.gg event found by its date (± 1 day) and name: every number of the Hivee title
+  ("#611.5" is one number) is in the start.gg tournament name and its letters are part of it; exactly one tournament, and
+  in it one event that is not doubles or teams (the singles one if there are several), must match, and at least 80 % of
+  its linked players must have entered that event. Once written it stays under that event. It is never a tournament of
+  its own; until a start.gg event matches, it waits.
+* `manual/hivee_parents.json` (`{"<Hivee program id or event id>": <start.gg event_id>}`, set by hand) puts a class under
+  that start.gg event, before `startgg_event_slug` and the name; nothing more is checked.
+* A bracket whose standings are complete is taken even when "ended" was not pressed on Hivee (the event is past its end
+  time). One not finished 6 hours after its event ended is taken as it stands, as the Challonge classes: the placed players
+  and the reported sets, with `closed_unfinished: true` (in `attr.json` of a main event, in `hivee.json` of a class); it is
+  read again while in the 14-day window, so a later finish replaces it. One already ingested and reopened keeps what it had.
+* A bracket still waiting for an event to go under 6 hours after its event ended counts as a warning. A program whose
+  standings answer 404 waits too; only a 404 on the event itself means it is gone.
+
+**Ranking.** Being written here does not put an event in the ranking: the build (spsp-build `HIVEE_RATED_SINCE`) reads
+Hivee events and classes only from the time set there, by the start of the event (a class: of its main event).
+
+**Players.** A player has a `user_id` only when they linked their start.gg account on Hivee themselves (OAuth). Everyone else
+is `null` in `standings.json`, `seeds.json` and `matches.json`, and their name is not written: this repository is public
+and keeps its history. `validate_data.py` therefore does not treat missing ids as an error on these events. A start.gg
+account linked by two entrants of one bracket counts as not linked. Character picks are not written (Hivee records them
+per set, not per game).
+
+**Ids.** `hivee.jsonl` has one line per ingested program:
+`{"hivee_program_id", "hivee_event_id", "tournament_id", "event_id", "starts_at", "path"}` (and `missing_since`, below).
+`tournament_id` and `event_id` count up from 100000001, far above start.gg's, and are never reused. A class bracket has
+`null` there (its id comes from the main event, as for every class). `path` is `null` once the event was removed. Do not
+edit or delete lines. The scripts that ask start.gg about what is on disk (`backfill_tournament_images.py`,
+`update_class_data.py`) leave these events alone.
+
+**Corrections and removal.** The regular run writes only files whose content changed, so corrections on Hivee within 14 days
+are picked up (later ones only by a run by hand with `--since`). A program no longer provided (switched off, made private,
+cancelled) gets `missing_since` and is removed only if still missing two hours later; an event reopened on Hivee (not
+`ended`) is kept as it is. Nothing is removed when the listing is empty or three or more events would go in one run (a run by
+hand with `--allow-withdraw` does it). A directory is removed only while it is still this script's (`hivee.json` of that
+program, or `attr.json` with `source: "hivee"` and that `event_id`): what start.gg or Challonge wrote there since is left.
 
 ## `derived.json`
 

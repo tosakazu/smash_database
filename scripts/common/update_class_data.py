@@ -42,6 +42,13 @@ def events_root_for(region: str) -> Path:
     return ROOT / "data" / "startgg" / region.replace(" ", "_") / "events"
 
 
+def _from_hivee(event_dir: Path) -> bool:
+    try:
+        return json.loads((event_dir / "attr.json").read_bytes()).get("source") == "hivee"
+    except Exception:
+        return False
+
+
 def detect_unseparated(since_days: int, events_root: Path, is_class_name) -> list[str]:
     """Return event dirs from the last since_days days whose class phases are not marked.
     is_class_name: the region's function that says whether a phase name is a class bracket."""
@@ -67,6 +74,8 @@ def detect_unseparated(since_days: int, events_root: Path, is_class_name) -> lis
                     ed = mp.parent
                     if "_virtual" in str(ed):
                         continue
+                    if _from_hivee(ed):
+                        continue        # not on start.gg: hivee_events writes its classes
                     try:
                         md = json.loads(mp.read_bytes())
                     except Exception:

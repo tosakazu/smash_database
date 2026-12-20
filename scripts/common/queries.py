@@ -206,6 +206,39 @@ def get_user_player_query():
       }
     }"""
 
+def get_user_with_player_query():
+    """A user and their player by user id alone (players known only by their start.gg user id, e.g. from Hivee)."""
+    return """query UserWithPlayer($userId: ID!) {
+      user(id: $userId) {
+        id
+        genderPronoun
+        discriminator
+        location {
+          country
+          state
+          city
+        }
+        authorizations(types: [TWITTER, DISCORD]) {
+          externalId
+          externalUsername
+          type
+        }
+        player {
+          id
+          gamerTag
+          prefix
+        }
+      }
+    }"""
+
+def get_event_id_by_slug_query():
+    """Event id of "tournament/<t>/event/<e>"."""
+    return """query EventIdBySlug($slug: String!) {
+      event(slug: $slug) {
+        id
+      }
+    }"""
+
 def get_tournament_events_query(with_state=False):
     # Drop the videogameId filter and fetch each event's videogame.id so that
     # download.py decides "SSBU tag or lower-class bracket name".

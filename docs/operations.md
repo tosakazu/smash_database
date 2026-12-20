@@ -199,7 +199,7 @@ report something — entrants without a start.gg account, tournaments that never
 bracket — and the ranking build tolerates all of it, so the check only watches for a
 **jump**: it counts the findings per category and compares them with
 `data/startgg/<Region>/validation_baseline.json`. Within the tolerance (`--tolerance`,
-default 10 per category) the baseline is rewritten to the current counts, so slow growth
+default 10 per category, or 0.2% of the category's own count when that is larger) the baseline is rewritten to the current counts, so slow growth
 follows along by itself; above it the run prints `REGRESSION:` lines, adds a warning to
 `FAILED_STEPS` and leaves the baseline untouched, so the warning stays until someone looks.
 The build is never stopped by this step. After confirming a jump is legitimate (a bulk

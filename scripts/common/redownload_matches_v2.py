@@ -664,11 +664,10 @@ def _phase_max_numseeds(all_sets_with_phase):
     return max(seen_phase.values()) if seen_phase else 0
 
 
-def write_matches_v2(event_id, all_sets_with_phase, event_dir: Path):
-    """Write matches.json from sets enriched with phase info."""
+def build_matches_v2(all_sets_with_phase, placements_map) -> dict:
+    """The content of matches.json from sets enriched with phase info (placements_map: {user_id: placement}). No I/O."""
     # all_sets_with_phase: list of (set_node, phase_info dict, pg_info dict)
     entrant2user = _build_entrant2user([s for s, _, _ in all_sets_with_phase])
-    placements_map = _load_placements_map(event_dir)
     # Use the effective capacity after play-in correction (= 69 entrants -> 64, 192 -> 128, etc.; pow2 unchanged)
     bracket_capacity = effective_bracket_capacity(_phase_max_numseeds(all_sets_with_phase))
     phase_global_info, max_main_phase_order = compute_phase_global_rounds(all_sets_with_phase)
@@ -806,7 +805,14 @@ def write_matches_v2(event_id, all_sets_with_phase, event_dir: Path):
         json_data["data"].append(match_data)
     json_data["dup_set_id"] = dup_set_id
     json_data["dup_match_key"] = dup_match_key
+    return json_data
+
+
+def write_matches_v2(event_id, all_sets_with_phase, event_dir: Path):
+    """Write matches.json from sets enriched with phase info."""
+    json_data = build_matches_v2(all_sets_with_phase, _load_placements_map(event_dir))
     (event_dir / "matches.json").write_text(json.dumps(json_data, ensure_ascii=False))
+    dup_set_id, dup_match_key = json_data["dup_set_id"], json_data["dup_match_key"]
     if dup_set_id or dup_match_key:
         print(f"    event={event_id} dedup: set_id_dups={dup_set_id} match_key_dups={dup_match_key}", flush=True)
     return len(json_data["data"])
