@@ -77,6 +77,7 @@ FIRST_DAY = dt.datetime(2026, 12, 9, tzinfo=dt.timezone(dt.timedelta(hours=9)))
 MAX_WITHDRAW = 3                  # this many events disappearing in one run is held as a likely outage
 MISSING_GRACE = 2 * 3600          # removed only when still missing this long after the first run that missed it
 PARENT_DAYS = 2                   # a start.gg event a class goes under starts within this many days of the Hivee event
+CLOSE_AFTER_HOURS = 6             # a bracket not finished this long after its event ended is taken as it stands (as Challonge)
 WAIT_WARN_HOURS = 6               # a bracket still waiting this long after its event ended is reported as a warning
 MANUAL_PARENTS = "manual/hivee_parents.json"   # {hivee program or event id: start.gg event id}, set by hand
 MIN_SLUG_OVERLAP = 0.5            # the same for a class whose start.gg event is set on Hivee (a wrong or old slug)
@@ -643,6 +644,10 @@ class Gone(Exception):
 
 
 class Wait(Exception):
+    def __init__(self, msg="", quiet=False):
+        super().__init__(msg)
+        self.quiet = quiet      # waiting is expected (not finished on Hivee): never a warning
+
     """Not ready in this run: keep what is there and try again next time."""
 
 
@@ -655,7 +660,7 @@ def check_linked(n_linked: int, n_placed: int) -> None:
         raise Skip(f"fewer than {MIN_LINKED} players linked to start.gg ({n_linked} of {n_placed})")
 
 
-def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links) -> str:
+def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links, unfinished=False) -> str:
     if not str(event.get("url") or "").startswith(HIVEE_URL):
         raise Skip("the event URL is not on Hivee")
     rows = placed_rows(standings)
@@ -667,7 +672,10 @@ def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, 
     placements = {r["user_id"]: r["placement"] for r in table if r["user_id"] is not None}
     sets = build_matches_v2(set_nodes(unit, row["event_id"], matches, entrants, links), placements)
     # everything is computed before the first file is written: a failure leaves no half-written event behind
-    files = {"attr.json": _pretty(main_attr(event, unit, row["event_id"], store.region, len(rows))),
+    attr = main_attr(event, unit, row["event_id"], store.region, len(rows))
+    if unfinished:
+        attr["closed_unfinished"] = True
+    files = {"attr.json": _pretty(attr),
              "standings.json": _pretty({"data": table, "version": utils.JSON_VERSION}),
              "seeds.json": _pretty({"data": seeds_from(unit, entrants, links), "version": utils.JSON_VERSION}),
              "matches.json": _compact(sets)}
@@ -680,7 +688,8 @@ def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, 
     return f"{path} ({len(placements)} of {len(rows)} players linked, {len(sets['data'])} sets)"
 
 
-def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links, startgg, cls) -> str:
+def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links, startgg, cls,
+                unfinished=False) -> str:
     if not str(event.get("url") or "").startswith(HIVEE_URL):
         raise Skip("the event URL is not on Hivee")
     manual = store.manual_parent(unit.program["id"], event["id"])
@@ -745,6 +754,7 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     table = [r for r in standings_from(rows, links) if r["user_id"] is not None]
     check_linked(len(table), len(rows))
     attr = virtual_attr(parent_attr, unit.letter, cls.CLASS_LETTERS, cls.class_virtual_event_name, len(rows))
+    attr["url"] = event["url"]      # the class page links to Hivee, where it was run (2026-12-20 user decision)
     nodes = set_nodes(unit, -attr["event_id"], matches, entrants, links, phase_name=f"{unit.letter}クラス")
     # learned as sets of the parent event by the ranking build, which needs both players
     sets = [{**m, "source": SOURCE} for m in build_matches_v2(nodes, {})["data"]
@@ -758,12 +768,13 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
                                            "url": event["url"], "parent_event_id": parent_attr.get("event_id"),
                                            # entrants tied by match_in_main (Hivee participant id → start.gg user id, no
                                            # names): kept so that a later change of a tag does not move them
-                                           "auto_links": dict(sorted(auto.items()))}))
+                                           "auto_links": dict(sorted(auto.items())),
+                                           **({"closed_unfinished": True} if unfinished else {})}))
     store.put(vdir / "attr.json", _pretty(attr))
     store.put(vdir / "standings.json", _compact(table))
     store.put(vdir / "matches.json", _compact([]))
     store.put(vdir / CLASS_MATCHES_FILE, _compact({"data": sets, "replaces_phase_group_ids": sgg_groups}))
-    left = (f", {len(auto)} found in the main event by Discord / X / name" if auto else "") + \
+    left = (f", {len(auto)} found in the main event by Discord / name / X" if auto else "") + \
         (f", {len(strangers)} not in the main event left out" if strangers else "")
     return f"{vdir.as_posix()} ({len(table)} of {len(rows)} players linked{left}, {len(sets)} sets)"
 
@@ -777,7 +788,8 @@ def _tag_key(name) -> str:
 def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[int], users: dict,
                   before: dict | None = None) -> dict[str, int]:
     """Entrants of a class who did not link start.gg on Hivee, tied to a player of its main event: by the same Discord
-    account, else the same X account, else the same name (the gamer tag without the sponsor prefix). A key that fits more than
+    account (verified by OAuth on Hivee), else the same name (the gamer tag without the sponsor prefix), else the same X account
+    (entered by the player, not verified). A key that fits more than
     one player of the main event, or a player two entrants fit, ties nobody. Only entrants without any start.gg link on Hivee
     (a link of their own is never replaced, also when it was left out) and players of the main event nobody linked.
     before: what an earlier run tied ({participant id: uid}); it stays while it still holds."""
@@ -790,8 +802,9 @@ def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[in
     free = [u for u in sorted(main_uids - claimed) if u in users]
     keys = (
         (lambda e: str(e.get("discord_user_id") or ""), lambda u: str(u.get("discord_id") or "")),
-        (lambda e: str(e.get("x_handle") or "").lstrip("@").casefold(), lambda u: str(u.get("x_name") or "").lstrip("@").casefold()),
         (lambda e: _tag_key(e.get("display_name")), lambda u: _tag_key(u.get("gamer_tag"))),
+        # X last: entered on Hivee by the player, not verified (Discord is, by OAuth)
+        (lambda e: str(e.get("x_handle") or "").lstrip("@").casefold(), lambda u: str(u.get("x_name") or "").lstrip("@").casefold()),
     )
     index = []
     for _, ukey in keys:
@@ -840,9 +853,12 @@ def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> tup
     if region != store.region.replace("_", " "):
         print(f"  skip {label}: held in {region}")
         return set(), 0
-    if listed["progress"] != "ended":
-        # reopened (an organiser correcting a result) or not over yet: what was ingested stays until it ends again
+    over = (to_unix(listed.get("ends_at")) or to_unix(listed["starts_at"]) or 0) <= clock.now_ts()
+    if listed["progress"] != "ended" and not over:
+        # not over yet: what was ingested (if anything) stays
         return {pid for pid, r in store.registry.items() if r["hivee_event_id"] == listed["id"]}, 0
+    # past its end time but "ended" not pressed on Hivee, or reopened: a bracket whose standings are complete is taken all
+    # the same, the rest as below (2026-12-20 user decision)
     provided = {p["id"] for p in listed["programs"]}
     try:
         event = api.get(f"/events/{listed['id']}")["data"]
@@ -883,17 +899,28 @@ def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> tup
         try:
             if any(p["id"] in teams for p in unit.phases):
                 raise Skip("a team bracket")
-            if unit.program["state"] != "ended" or not st["complete"]:
-                raise Wait("not finished")
+            unfinished = not st["complete"]
+            if unfinished:
+                row = store.registry.get(unit.program["id"])
+                if row and row["path"] and store.owns(row, row["path"]):
+                    raise Wait("not finished (reopened?): what was ingested stays", quiet=True)
+                if ended_ago < CLOSE_AFTER_HOURS * 3600:
+                    raise Wait("not finished", quiet=True)
+                # never finished on Hivee: taken as it stands, the placed players and the reported sets (as the Challonge
+                # classes; 2026-12-20 user decision). Re-read while in the window, so a later finish replaces it
+                if not placed_rows(st):
+                    raise Skip(f"not finished {CLOSE_AFTER_HOURS}h after the event and nobody placed")
             if unit.letter is None:
-                done = write_main(store, event, unit, st, matches, entrants, unit_links)
+                done = write_main(store, event, unit, st, matches, entrants, unit_links, unfinished)
             else:
-                done = write_class(store, event, unit, st, matches, entrants, unit_links, startgg, cls)
+                done = write_class(store, event, unit, st, matches, entrants, unit_links, startgg, cls, unfinished)
+            if unfinished:
+                done += f", taken as it stands: not finished {CLOSE_AFTER_HOURS}h after the event"
             keep.add(unit.program["id"])
             print(f"  ok   {name}: {done}")
         except Wait as e:
             keep.add(unit.program["id"])
-            if ended_ago > WAIT_WARN_HOURS * 3600:
+            if ended_ago > WAIT_WARN_HOURS * 3600 and not e.quiet:
                 print(f"  WARN {name}: still waiting {ended_ago // 3600}h after the event ended: {e}")
                 warns += 1
             else:

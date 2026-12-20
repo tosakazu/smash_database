@@ -683,14 +683,39 @@ class RunTests(unittest.TestCase):
         unlinked = weekly()
         for e in unlinked["entrants"][1:]:
             e["startgg_user_id"] = None
-        running = weekly()
-        for s in running["standings"].values():
-            s["complete"] = False
-        for d in (changed(status="canceled"), changed(progress="live"), changed(venue_type="online"), changed(country="us"),
-                  team, unlinked, running):
+        for d in (changed(status="canceled"), changed(progress="live", ends_at="2026-12-09T10:00:00+00:00"),
+                  changed(venue_type="online"), changed(country="us"), team, unlinked):
             self.run_once(FakeApi(d))
             self.assertEqual(self.files(), [])
             self.assertEqual(self.lines("tournaments.jsonl"), [])
+
+    def test_ended_not_pressed_but_complete(self):
+        d = weekly()
+        d["event"]["progress"] = "live"           # past its end time, "ended" not pressed on Hivee
+        for p in d["event"]["programs"]:
+            p["state"] = "live"
+        self.assertIn("warnings 0", self.run_once(FakeApi(d)))
+        self.assertTrue(Path(f"{EVENT}/決勝トーナメント/standings.json").exists())
+
+    def test_never_finished_is_taken_as_it_stands(self):
+        d = weekly()
+        st = d["standings"]["final"]
+        st["complete"] = False
+        st["rows"][0]["placement"] = st["rows"][1]["placement"] = None      # the last two still in
+        clock.set_now(1796443200 + 6 * 3600 + 3600)     # 1 h after the event ended: waits, quietly
+        out = self.run_once(FakeApi(d))
+        self.assertIn("warnings 0", out)
+        self.assertFalse(Path(f"{EVENT}/決勝トーナメント").exists())
+        clock.set_now(NOW)                               # days later: taken as it stands
+        out = self.run_once(FakeApi(d))
+        self.assertIn("taken as it stands", out)
+        self.assertIn("warnings 0", out)
+        self.assertTrue(self.load(f"{EVENT}/決勝トーナメント/attr.json")["closed_unfinished"])
+        placed = [r["placement"] for r in self.load(f"{EVENT}/決勝トーナメント/standings.json")["data"]]
+        self.assertNotIn(1, placed)                      # the two still in have no placement
+        st["complete"] = True; st["rows"][0]["placement"], st["rows"][1]["placement"] = 1, 2   # finished later
+        self.run_once(FakeApi(d))
+        self.assertNotIn("closed_unfinished", self.load(f"{EVENT}/決勝トーナメント/attr.json"))
 
     def test_account_start_gg_does_not_know_counts_as_not_linked(self):
         self.startgg.user.side_effect = lambda uid: None if uid == 1002 else user_node(uid)
