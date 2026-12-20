@@ -76,7 +76,6 @@ JST = dt.timezone(dt.timedelta(hours=9))
 FIRST_DAY = dt.datetime(2026, 12, 9, tzinfo=dt.timezone(dt.timedelta(hours=9)))
 MAX_WITHDRAW = 3                  # this many events disappearing in one run is held as a likely outage
 MISSING_GRACE = 2 * 3600          # removed only when still missing this long after the first run that missed it
-MIN_LINKED_RATIO = 0.7            # of the placed players, the share linked to start.gg (the build counts only them)
 MIN_PARENT_OVERLAP = 0.8          # a class found by name: of its linked players, the share who entered that start.gg event
 QUICK_HOURS = 24                  # --quick: events that ended within this many hours
 MIN_LINKED = 2                    # the ranking build skips events with fewer players
@@ -570,6 +569,11 @@ class Store:
         self._dirty.clear()
 
     # players
+    def users(self) -> dict:
+        if self._users is None:
+            self._users = utils.read_users_jsonl(self.users_path) if jsonl_table.exists(self.users_path) else {}
+        return self._users
+
     def known_users(self, uids: set[int], lookup) -> set[int]:
         """The ids of `uids` that are in users.jsonl, after adding the ones start.gg knows (lookup: uid → user node or None)."""
         if self._users is None:
@@ -633,8 +637,6 @@ class Skip(Exception):
 def check_linked(n_linked: int, n_placed: int) -> None:
     if n_linked < MIN_LINKED:
         raise Skip(f"fewer than {MIN_LINKED} players linked to start.gg ({n_linked} of {n_placed})")
-    if n_linked < MIN_LINKED_RATIO * n_placed:
-        raise Skip(f"only {n_linked} of {n_placed} players linked to start.gg (needs {MIN_LINKED_RATIO:.0%})")
 
 
 def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, entrants, links) -> str:
@@ -702,6 +704,11 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     if unit.by_name and strangers and len(strangers) > (1 - MIN_PARENT_OVERLAP) * sum(1 for p in links if p in placed):
         raise Skip(f"{len(strangers)} of its linked players did not enter {parent}: not the class of that event")
     links = {p: uid for p, uid in links.items() if p not in strangers}
+    # players who did not link start.gg on Hivee: found among the entrants of the main event (a class is drawn from it)
+    ids = {ph["id"] for ph in unit.phases}
+    auto = match_in_main([e for e in entrants if any(q["program_id"] in ids for q in e["programs"])],
+                         links, entered, store.users())
+    links = {**links, **auto}
     rows = [r for r in placed_rows(standings) if r["participant_id"] not in strangers]
     table = [r for r in standings_from(rows, links) if r["user_id"] is not None]
     check_linked(len(table), len(rows))
@@ -722,8 +729,49 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     store.put(vdir / "standings.json", _compact(table))
     store.put(vdir / "matches.json", _compact([]))
     store.put(vdir / CLASS_MATCHES_FILE, _compact({"data": sets, "replaces_phase_group_ids": sgg_groups}))
-    left = f", {len(strangers)} not in the main event left out" if strangers else ""
+    left = (f", {len(auto)} found in the main event by Discord / X / name" if auto else "") + \
+        (f", {len(strangers)} not in the main event left out" if strangers else "")
     return f"{vdir.as_posix()} ({len(table)} of {len(rows)} players linked{left}, {len(sets)} sets)"
+
+
+def _tag_key(name) -> str:
+    """A player name to compare: the part after a sponsor prefix ("ABC | Name"), letters and digits only, case folded."""
+    t = unicodedata.normalize("NFKC", str(name or "")).rsplit("|", 1)[-1].casefold()
+    return "".join(ch for ch in t if ch.isalnum())
+
+
+def match_in_main(entrants: list[dict], links: dict[str, int], main_uids: set[int], users: dict) -> dict[str, int]:
+    """Entrants of a class who did not link start.gg on Hivee, tied to a player of its main event: by the same Discord
+    account, else the same X account, else the same name (the gamer tag without the sponsor prefix). A key that fits more than
+    one player of the main event, or a player two entrants fit, ties nobody. Only players of the main event not yet taken."""
+    free = [u for u in sorted(main_uids - set(links.values())) if u in users]
+    keys = (
+        (lambda e: str(e.get("discord_user_id") or ""), lambda u: str(u.get("discord_id") or "")),
+        (lambda e: str(e.get("x_handle") or "").lstrip("@").casefold(), lambda u: str(u.get("x_name") or "").lstrip("@").casefold()),
+        (lambda e: _tag_key(e.get("display_name")), lambda u: _tag_key(u.get("gamer_tag"))),
+    )
+    index = []
+    for _, ukey in keys:
+        m: dict[str, set[int]] = {}
+        for uid in free:
+            k = ukey(users[uid])
+            if k:
+                m.setdefault(k, set()).add(uid)
+        index.append(m)
+    found: dict[str, int] = {}
+    for e in entrants:
+        if e["id"] in links or e.get("is_team"):
+            continue
+        for (ekey, _), m in zip(keys, index):
+            k = ekey(e)
+            if k and k in m:
+                if len(m[k]) == 1:
+                    found[e["id"]] = next(iter(m[k]))
+                break       # the first kind of key that fits decides (several players fit → nobody)
+    taken: dict[int, int] = {}
+    for uid in found.values():
+        taken[uid] = taken.get(uid, 0) + 1
+    return {p: uid for p, uid in found.items() if taken[uid] == 1}
 
 
 def one_account_once(unit: Unit, entrants: list[dict], links: dict[str, int], name: str) -> dict[str, int]:

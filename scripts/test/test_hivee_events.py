@@ -268,10 +268,6 @@ class RunTests(unittest.TestCase):
         first_day = mock.patch.object(hv, "FIRST_DAY", dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc))
         first_day.start()
         self.addCleanup(first_day.stop)
-        # the fixtures are small: the share of linked players has its own test
-        ratio = mock.patch.object(hv, "MIN_LINKED_RATIO", 0)
-        ratio.start()
-        self.addCleanup(ratio.stop)
         self.dir = Path("data/startgg/Japan")
         self.dir.mkdir(parents=True)
         (self.dir / "tournaments.jsonl").write_text("", encoding="utf-8")
@@ -461,12 +457,6 @@ class RunTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in vdir.iterdir()), ["attr.json", "challonge.json"])
         self.assertTrue(Path(f"{EVENT}/決勝トーナメント/attr.json").exists())
 
-    def test_too_few_linked_players(self):
-        with mock.patch.object(hv, "MIN_LINKED_RATIO", 0.8):         # weekly(): 6 of 8 linked in the main event
-            out = self.run_once(FakeApi(weekly()))
-        self.assertIn("only 6 of 8 players linked", out)
-        self.assertEqual(self.files(), [])
-
     def test_community_may_be_missing(self):
         d = weekly()
         d["event"]["community"] = None
@@ -508,6 +498,28 @@ class RunTests(unittest.TestCase):
                 "version": "1.0"}) + "\n")
         self.assertIn("files changed 0,", self.run_once(FakeApi(d)))
         self.assertTrue(Path(vdir, "hivee.json").exists())
+
+    def test_class_players_found_in_the_main_event(self):
+        parent = "data/startgg/Japan/events/2026/12/05/Big/Singles"
+        Path(parent).mkdir(parents=True)
+        Path(parent, "attr.json").write_text(json.dumps({"event_id": 55, "tournament_name": "Big", "event_name": "Singles",
+                                                         "timestamp": 100, "url": "/t"}), encoding="utf-8")
+        Path(parent, "standings.json").write_text(json.dumps({"data": [{"placement": i, "user_id": u} for i, u in
+                                                                       enumerate((1005, 1007, 2006), 1)]}), encoding="utf-8")
+        (self.dir / "tournaments.jsonl").write_text(json.dumps(
+            {"tournament_id": 5, "name": "Big", "events": [{"event_id": 55, "event_name": "Singles", "path": parent}],
+             "version": "1.0"}) + "\n", encoding="utf-8")
+        (self.dir / "users.jsonl").write_text(json.dumps({"user_id": 2006, "gamer_tag": "name-p6"}) + "\n", encoding="utf-8")
+        d = weekly()
+        d["provided"] = {"b"}
+        d["event"]["programs"] = [program("b", "Bトーナメント", "single_elim", slug="tournament/big/event/singles")]
+        self.startgg.event_id.return_value = 55
+        out = self.run_once(FakeApi(d))
+        self.assertIn("1 found in the main event", out)       # p6 (not linked on Hivee) is 2006 of the main event
+        vdir = f"{parent}/class_phases/B_virtual"
+        self.assertEqual(self.load(f"{vdir}/standings.json"),
+                         [{"placement": 1, "user_id": 1005}, {"placement": 2, "user_id": 1007}, {"placement": 3, "user_id": 2006}])
+        self.assertNotIn("name-p6", "".join(Path(f).read_text(encoding="utf-8") for f in self.files()))
 
     def test_class_found_by_name_needs_its_players_in_that_event(self):
         parent = "data/startgg/Japan/events/2026/12/05/GG93/Singles"
@@ -750,6 +762,29 @@ class MatchParentTests(unittest.TestCase):
         self.assertIsNone(hv.match_parent("Bクラス", ["2026/12/17"], self.T)[0])                 # nothing to match by
         two = {**self.T, 5: {"name": "GGSMASH 93 side", "events": [{"event_name": "Singles", "path": "e/events/2026/12/17/X/Singles"}]}}
         self.assertIsNone(hv.match_parent("GGSMASH93 Bクラス", ["2026/12/17"], two)[0])            # two tournaments match
+
+
+class MatchInMainTests(unittest.TestCase):
+    USERS = {1: {"gamer_tag": "Alice", "discord_id": "d1", "x_name": "alice_x"},
+             2: {"gamer_tag": "Bob", "discord_id": None, "x_name": "BobX"},
+             3: {"gamer_tag": "ボブ", "discord_id": None, "x_name": None},
+             4: {"gamer_tag": "Same", "discord_id": None, "x_name": None},
+             5: {"gamer_tag": "same", "discord_id": None, "x_name": None},
+             6: {"gamer_tag": "Carol", "discord_id": None, "x_name": None}}
+
+    def e(self, p, name, discord=None, x=None):
+        return {"id": p, "display_name": name, "is_team": False, "discord_user_id": discord, "x_handle": x}
+
+    def test_by_discord_then_x_then_name(self):
+        ents = [self.e("a", "全然違う名前", discord="d1"), self.e("b", "?", x="@bobx"), self.e("c", "TEAM | ボブ"),
+                self.e("d", "same"), self.e("z", "Nobody")]
+        got = hv.match_in_main(ents, {}, {1, 2, 3, 4, 5}, self.USERS)
+        self.assertEqual(got, {"a": 1, "b": 2, "c": 3})          # "same" fits two players: nobody
+
+    def test_only_free_players_of_the_main_event(self):
+        ents = [self.e("a", "Carol"), self.e("b", "Alice"), self.e("c", "Bob"), self.e("d", "Bob")]
+        # Carol did not enter the main event, Alice is linked already, Bob is fitted by two entrants
+        self.assertEqual(hv.match_in_main(ents, {"x": 1}, {1, 2}, self.USERS), {})
 
 
 class StartggSideTests(unittest.TestCase):

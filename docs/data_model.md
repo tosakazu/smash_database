@@ -367,8 +367,7 @@ run (every 3 hours) reads the events of the last 14 days again.
 on. The setting is per program (a Hivee event holds programs: a pool stage, a final bracket, a B bracket, ...).
 Rating battles are never provided. The scheduled runs take only events that start on `FIRST_DAY` (2026-12-09, JST) or
 later; older events only a run by hand with `--since YYYY-MM-DD` (workflow input `hivee_since`). A bracket is left out
-when fewer than two, or fewer than 70 % (`MIN_LINKED_RATIO`), of its placed players are tied to start.gg (the ranking build
-counts only those). A pool stage whose final is not provided is not a tournament of its own.
+when fewer than two of its placed players are tied to start.gg. A pool stage whose final is not provided is not a tournament of its own.
 
 **What is written.**
 
@@ -379,7 +378,10 @@ counts only those). A pool stage whose final is not provided is not a tournament
   "Class brackets run on Challonge" (`class_matches.json`, rows with `source: "hivee"`), with `hivee.json`
   (`hivee_event_id`, `hivee_program_id`, `url`, `parent_event_id`) in place of `challonge.json`. The main event can also be a
   start.gg event, when the entrants on Hivee were taken from it (`startgg_event_slug`). Players who did not enter the main
-  event are left out, and a class that start.gg or Challonge already provides is kept.
+  event are left out, and a class that start.gg or Challonge already provides is kept. A class entrant who did not link
+  start.gg on Hivee is tied to a player of the main event not taken yet, by the same Discord account, else the same X
+  account, else the same name (the gamer tag without the sponsor prefix, letters and digits, case folded); a key that fits
+  two players, or a player two entrants fit, ties nobody.
 * A Hivee event that is only a class (named "… Bクラス", or holding nothing but a class bracket) without
   `startgg_event_slug` goes under the start.gg event found by its date (± 1 day) and name: every number of the Hivee title
   ("#611.5" is one number) is in the start.gg tournament name and its letters are part of it; exactly one tournament, and
