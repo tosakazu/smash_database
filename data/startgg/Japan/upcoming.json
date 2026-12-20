@@ -1,81 +1,12 @@
 {
-  "generated_at": 1797746673,
+  "generated_at": 1797757479,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 35,
+  "count": 33,
   "tournaments": [
-    {
-      "tournament_id": 965383,
-      "tournament_slug": "tournament/big-lagoon-10",
-      "tournament_name": "BIG LAGOON Ⅴ",
-      "start_at": 1797728400,
-      "end_at": 1797764400,
-      "is_online": false,
-      "city": "新潟市",
-      "venue_name": "",
-      "country_code": "JP",
-      "num_attendees": 112,
-      "url": "/tournament/big-lagoon-10",
-      "events": [
-        {
-          "event_id": 1735732,
-          "event_slug": "tournament/big-lagoon-10/event/big-lagoon",
-          "event_name": "BIG LAGOON Ⅴ",
-          "num_entrants": 112,
-          "type": 1,
-          "start_at": 1797728400
-        }
-      ]
-    },
-    {
-      "tournament_id": 960506,
-      "tournament_slug": "tournament/21-20",
-      "tournament_name": "真・スマのみや#21",
-      "start_at": 1797732000,
-      "end_at": 1797762600,
-      "is_online": false,
-      "city": "佐野市",
-      "venue_name": "",
-      "country_code": "JP",
-      "num_attendees": 50,
-      "url": "/tournament/21-20",
-      "events": [
-        {
-          "event_id": 1725150,
-          "event_slug": "tournament/21-20/event/super-smash-bros-ultimate-singles",
-          "event_name": "大会",
-          "num_entrants": 50,
-          "type": 1,
-          "start_at": 1797735600
-        }
-      ]
-    },
-    {
-      "tournament_id": 980407,
-      "tournament_slug": "tournament/1-329",
-      "tournament_name": "雷影杯 1周年祝賀会",
-      "start_at": 1797735600,
-      "end_at": 1797775200,
-      "is_online": false,
-      "city": "川崎市",
-      "venue_name": "",
-      "country_code": "JP",
-      "num_attendees": 19,
-      "url": "/tournament/1-329",
-      "events": [
-        {
-          "event_id": 1767420,
-          "event_slug": "tournament/1-329/event/super-smash-bros-ultimate-singles",
-          "event_name": "雷影杯",
-          "num_entrants": 17,
-          "type": 1,
-          "start_at": 1797735600
-        }
-      ]
-    },
     {
       "tournament_id": 983946,
       "tournament_slug": "tournament/12-21-monday-sen-smash-2",
@@ -109,14 +40,14 @@
       "city": "台東区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 9,
+      "num_attendees": 11,
       "url": "/tournament/21-621",
       "events": [
         {
           "event_id": 1762455,
           "event_slug": "tournament/21-621/event/on",
           "event_name": "シングルス（１on１トーナメント）",
-          "num_entrants": 9,
+          "num_entrants": 11,
           "type": 1,
           "start_at": 1797840000
         }
@@ -247,7 +178,7 @@
       "city": "中野区",
       "venue_name": "Red Bull Gaming Sphere Tokyo",
       "country_code": "JP",
-      "num_attendees": 74,
+      "num_attendees": 75,
       "url": "/tournament/weekly-smash-party-257",
       "events": [
         {
@@ -339,14 +270,14 @@
       "city": "台東区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 5,
+      "num_attendees": 6,
       "url": "/tournament/24-623",
       "events": [
         {
           "event_id": 1762456,
           "event_slug": "tournament/24-623/event/on",
           "event_name": "シングルス（１on１トーナメント）",
-          "num_entrants": 4,
+          "num_entrants": 5,
           "type": 1,
           "start_at": 1798099200
         }
@@ -362,14 +293,14 @@
       "city": "渋谷区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 0,
+      "num_attendees": 1,
       "url": "/tournament/shibuya-g-g-smash-weekly-94",
       "events": [
         {
           "event_id": 1776868,
           "event_slug": "tournament/shibuya-g-g-smash-weekly-94/event/singles",
           "event_name": "Singles",
-          "num_entrants": 0,
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1798108200
         }
@@ -408,16 +339,39 @@
       "city": "台東区",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 7,
+      "num_attendees": 8,
       "url": "/tournament/25-624",
       "events": [
         {
           "event_id": 1762457,
           "event_slug": "tournament/25-624/event/on",
           "event_name": "シングルス（１on１トーナメント）",
-          "num_entrants": 7,
+          "num_entrants": 8,
           "type": 1,
           "start_at": 1798185600
+        }
+      ]
+    },
+    {
+      "tournament_id": 985506,
+      "tournament_slug": "tournament/124-6",
+      "tournament_name": "第124回シカブラ",
+      "start_at": 1798194600,
+      "end_at": 1798207200,
+      "is_online": false,
+      "city": "名古屋市",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 0,
+      "url": "/tournament/124-6",
+      "events": [
+        {
+          "event_id": 1778077,
+          "event_slug": "tournament/124-6/event/1on1-tournament",
+          "event_name": "1on1 tournament",
+          "num_entrants": 0,
+          "type": 1,
+          "start_at": 1798194600
         }
       ]
     },
@@ -454,14 +408,14 @@
       "city": "町田市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 237,
+      "num_attendees": 238,
       "url": "/tournament/impact-major-8",
       "events": [
         {
           "event_id": 1763867,
           "event_slug": "tournament/impact-major-8/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 232,
+          "num_entrants": 233,
           "type": 1,
           "start_at": 1798243200
         }
@@ -477,14 +431,14 @@
       "city": "北名古屋市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 24,
+      "num_attendees": 25,
       "url": "/tournament/victoire-3",
       "events": [
         {
           "event_id": 1764692,
           "event_slug": "tournament/victoire-3/event/singles-tournament",
           "event_name": "singles tournament",
-          "num_entrants": 24,
+          "num_entrants": 25,
           "type": 1,
           "start_at": 1798246800
         }
@@ -500,14 +454,14 @@
       "city": "大東市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 343,
+      "num_attendees": 345,
       "url": "/tournament/75-sp-1",
       "events": [
         {
           "event_id": 1764669,
           "event_slug": "tournament/75-sp-1/event/1on1",
           "event_name": "予選あり1on1トーナメント",
-          "num_entrants": 319,
+          "num_entrants": 320,
           "type": 1,
           "start_at": 1798248600
         }
@@ -523,14 +477,14 @@
       "city": "町田市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 253,
+      "num_attendees": 254,
       "url": "/tournament/impact-major-9",
       "events": [
         {
           "event_id": 1763873,
           "event_slug": "tournament/impact-major-9/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 250,
+          "num_entrants": 251,
           "type": 1,
           "start_at": 1798329600
         }
@@ -546,14 +500,14 @@
       "city": "四日市市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 23,
+      "num_attendees": 24,
       "url": "/tournament/quattro-11",
       "events": [
         {
           "event_id": 1771558,
           "event_slug": "tournament/quattro-11/event/quattro",
           "event_name": "四闘-Quattro-",
-          "num_entrants": 23,
+          "num_entrants": 24,
           "type": 1,
           "start_at": 1798329600
         }
@@ -715,7 +669,7 @@
       "city": "横浜市",
       "venue_name": "おださがプラザ",
       "country_code": "JP",
-      "num_attendees": 3,
+      "num_attendees": 4,
       "url": "/tournament/gg-23-kannai-gg",
       "events": [
         {
