@@ -47,6 +47,7 @@ import re
 import shutil
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -98,6 +99,7 @@ class Unit:
     letter: str | None = None                # class letter; None = a main event
     parent_program_id: str | None = None     # class: the main event of the same Hivee event
     startgg_slug: str | None = None          # class: the start.gg event its entrants came from
+    by_name: bool = False                    # class: of a start.gg event found by the date and name (match_parent)
 
 
 @dataclass
@@ -147,9 +149,13 @@ def plan_units(programs: list[dict], provided: set[str], standings: dict[str, di
         else:
             mains.append(Unit(p, phases_of(p)))
     if event_letter and mains and not lowers and not plan.units:
-        # nothing in the event is a class of these brackets, yet the event is named as a class: the class of a tournament
-        # run elsewhere. Without startgg_event_slug it is not known which start.gg event it belongs to → not a tournament
-        plan.skipped += [(u.program, f"the event is named as class {event_letter} but has no startgg_event_slug") for u in mains]
+        # nothing in the event is a class of these brackets, yet the event is named as a class ("GGSMASH93 Bクラス"): the
+        # class of a start.gg tournament whose organiser did not set startgg_event_slug. Never a tournament of its own
+        if len(mains) == 1 and event_letter in class_letters:
+            plan.units.append(Unit(mains[0].program, [mains[0].program], event_letter, by_name=True))
+        else:
+            plan.skipped += [(u.program, f"the event is named as class {event_letter} but has no startgg_event_slug")
+                             for u in mains]
         mains = []
     # a class goes after the main event it belongs to
     plan.units = mains + plan.units
@@ -165,6 +171,13 @@ def plan_units(programs: list[dict], provided: set[str], standings: dict[str, di
                        or (letter and u.program["id"] == feeder)]
         else:
             parents = mains
+        if not feeder and not mains and (letter or event_letter) in class_letters:
+            # a class on its own ("上野スマコミ#611（Bクラス）" / "Bクラストーナメント"): of a start.gg tournament, as above
+            letter = letter or event_letter
+            if ("", letter) not in taken:
+                taken.add(("", letter))
+                plan.units.append(Unit(p, [p], letter, by_name=True))
+                continue
         if len(parents) != 1:
             plan.skipped.append((p, "a lower bracket without one main bracket to go under"))
             continue
@@ -177,6 +190,44 @@ def plan_units(programs: list[dict], provided: set[str], standings: dict[str, di
         taken.add((parent, letter))
         plan.units.append(Unit(p, [p], letter, parent_program_id=parent))
     return plan
+
+
+_CLASS_WORDS_RE = re.compile(r"[(\[（【]?\s*(?<![A-Za-z])[B-J]\s*(?:クラス|トーナメント|トナメ|ブラケット|class|tournament|bracket)"
+                             r"\s*[)\]）】]?", re.IGNORECASE)
+
+
+def _name_key(name: str) -> tuple[str, set[str]]:
+    """(letters, numbers) of a tournament name: letters lowercased without spaces and signs, numbers as digit runs."""
+    t = unicodedata.normalize("NFKC", name or "")
+    t = _CLASS_WORDS_RE.sub(" ", t).lower()
+    return "".join(ch for ch in t if ch.isalpha()), set(re.findall(r"\d+", t))
+
+
+def match_parent(title: str, days: list[str], tournaments: dict) -> tuple[str | None, str]:
+    """The start.gg event a class run on Hivee belongs to, found by the days (YYYY/MM/DD directories: the day it started and
+    the days around it, as start.gg's start time can differ) and the name: every number in the
+    Hivee title ("GGSMASH93 Bクラス" → 93) is in the tournament name and its letters ("ggsmash") are part of the name's
+    ("Shibuya G.G.Smash Weekly 93" → "shibuyaggsmashweekly"). One tournament must match, and in it one event (the only
+    one, or the only singles one). Returns (event path or None, why)."""
+    letters, numbers = _name_key(title)
+    if len(letters) < 3 or not numbers:
+        return None, "the name is too short to match"
+    hits = []
+    for t in tournaments.values():
+        evs = [e for e in t.get("events") or [] if any(f"/events/{d}/" in e["path"] for d in days)]
+        if not evs:
+            continue
+        tl, tn = _name_key(t.get("name", ""))
+        if numbers <= tn and letters in tl:
+            hits.append(evs)
+    if len(hits) != 1:
+        return None, f"{len(hits)} start.gg tournaments of that day match the name"
+    evs = hits[0]
+    if len(evs) > 1:
+        evs = [e for e in evs if re.search(r"singles|シングル", e.get("event_name") or "", re.IGNORECASE)]
+    if len(evs) != 1:
+        return None, "the matching start.gg tournament has no single singles event"
+    return evs[0]["path"], "matched by name"
 
 
 def to_unix(value: str | None) -> int | None:
@@ -561,6 +612,12 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
         parent = event_paths(store.dir).get(int(eid)) if eid else None
         if not parent:
             raise Wait(f"the start.gg event {unit.startgg_slug} is not downloaded yet")
+    elif unit.by_name:
+        start = to_unix(event["starts_at"])
+        days = ["/".join(utils.get_date_parts(start + k * 86400)) for k in (-1, 0, 1)]
+        parent, why = match_parent(event["title"], days, store.tournaments)
+        if not parent:
+            raise Wait(f"no start.gg event to go under ({why})")     # it may not be downloaded yet
     else:
         parent = (store.registry.get(unit.parent_program_id) or {}).get("path")
         if not parent:

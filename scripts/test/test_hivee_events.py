@@ -131,9 +131,12 @@ class PlanTests(unittest.TestCase):
         programs = [program("t", "トーナメント", "double_elim")]
         st = {"t": standings("t", {"p1": 1, "p2": 2})}
         plan = self.plan(programs, st, event_title="GGSMASH93 Bトーナメント")   # (the region module reads "Bクラス")
-        self.assertEqual(plan.units, [])
-        self.assertIn("startgg_event_slug", plan.skipped[0][1])
-        self.assertEqual(len(self.plan(programs, st, event_title="GGSMASH93").units), 1)
+        self.assertEqual([(u.letter, u.by_name) for u in plan.units], [("B", True)])
+        self.assertEqual([(u.letter, u.by_name) for u in self.plan(programs, st, event_title="GGSMASH93").units], [(None, False)])
+        # "上野スマコミ#611（Bクラス）" / "Bクラストーナメント": a class bracket and nothing else
+        programs = [program("b", "Bクラス", "single_elim")]
+        st = {"b": standings("b", {"p1": 1, "p2": 2})}
+        self.assertEqual([(u.letter, u.by_name) for u in self.plan(programs, st).units], [("B", True)])
         # an event of its own that also runs a B bracket keeps its main bracket
         d = weekly()
         plan = self.plan(d["event"]["programs"], d["standings"], event_title="Weekly #1 (Bトーナメントあり)")
@@ -601,6 +604,27 @@ class ApiTests(unittest.TestCase):
             os.environ.pop("HIVEE_PARTNER_KEY", None)
             self.assertEqual(hv.main(["--region", "Japan"]), 0)
         self.assertIn("skipping", out.getvalue())
+
+
+class MatchParentTests(unittest.TestCase):
+    T = {1: {"name": "Shibuya G.G.Smash Weekly 93", "events": [{"event_name": "Singles", "path": "e/events/2026/12/17/S93/Singles"}]},
+         2: {"name": "17(木)上野スマコミ#618(オープン)", "events": [{"event_name": "Singles", "path": "e/events/2026/12/17/U618/Singles"}]},
+         3: {"name": "Shibuya G.G.Smash Weekly 92", "events": [{"event_name": "Singles", "path": "e/events/2026/12/10/S92/Singles"}]},
+         4: {"name": "6(日)上野スマコミ#611(オープン)",
+             "events": [{"event_name": "シングルス", "path": "e/events/2026/12/06/U611/シングルス"},
+                        {"event_name": "2on2", "path": "e/events/2026/12/06/U611/2on2"}]}}
+
+    def test_found_by_day_and_name(self):
+        self.assertEqual(hv.match_parent("GGSMASH93 Bクラス", ["2026/12/17"], self.T)[0], "e/events/2026/12/17/S93/Singles")
+        self.assertEqual(hv.match_parent("6(日)上野スマコミ#611（Bクラス）", ["2026/12/06"], self.T)[0],
+                         "e/events/2026/12/06/U611/シングルス")
+
+    def test_not_found(self):
+        self.assertIsNone(hv.match_parent("GGSMASH93 Bクラス", ["2026/12/10"], self.T)[0])      # another day: Weekly 92
+        self.assertIsNone(hv.match_parent("GGSMASH94 Bクラス", ["2026/12/17"], self.T)[0])
+        self.assertIsNone(hv.match_parent("Bクラス", ["2026/12/17"], self.T)[0])                 # nothing to match by
+        two = {**self.T, 5: {"name": "GGSMASH 93 side", "events": [{"event_name": "Singles", "path": "e/events/2026/12/17/X/Singles"}]}}
+        self.assertIsNone(hv.match_parent("GGSMASH93 Bクラス", ["2026/12/17"], two)[0])            # two tournaments match
 
 
 class StartggSideTests(unittest.TestCase):

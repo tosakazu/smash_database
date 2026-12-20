@@ -374,7 +374,10 @@ later. Older events are taken only by a run by hand with `--since YYYY-MM-DD` (w
 * A lower bracket is a class bracket of its main event: `class_phases/<Letter>_virtual/` in the shape described under
   "Class brackets run on Challonge" (`class_matches.json`, rows with `source: "hivee"`), with `hivee.json`
   (`hivee_event_id`, `hivee_program_id`, `url`, `parent_event_id`) in place of `challonge.json`. The main event can also be a
-  start.gg event, when the entrants on Hivee were taken from it. Players who did not enter the main event are left out, and a
+  start.gg event, when the entrants on Hivee were taken from it (`startgg_event_slug`). A Hivee event that is only a class
+  (named "… Bクラス", or holding nothing but a class bracket) without that setting goes under the start.gg event found by
+  its date (± 1 day) and name: every number of the Hivee title is in the start.gg tournament name and its letters are part
+  of it; exactly one tournament, and in it one event (the singles one), must match. It is never a tournament of its own. Players who did not enter the main event are left out, and a
   class that start.gg or Challonge already provides is kept.
 
 **Players.** A player has a `user_id` only when they linked their start.gg account on Hivee themselves (OAuth). Everyone else
