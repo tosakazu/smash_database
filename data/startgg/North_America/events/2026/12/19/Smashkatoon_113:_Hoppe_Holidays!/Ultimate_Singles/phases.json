@@ -1,0 +1,35 @@
+{
+  "event_id": 1764831,
+  "event_name": "Ultimate Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2468604,
+      "name": "Bracket",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 17,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3547244,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2485652,
+      "name": "Redemption Bracket",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 6,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3570517,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
