@@ -1,0 +1,49 @@
+{
+  "event_id": 1772418,
+  "event_name": "Ultimate Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2478360,
+      "name": "Bracket",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 18,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3561080,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2478361,
+      "name": "Top 8",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3561081,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2478362,
+      "name": "Amateur",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 10,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3561082,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
