@@ -205,7 +205,7 @@ class SetTests(unittest.TestCase):
         p = program("x", "本戦", fmt)
         entrants = [entrant(f"p{i}", None, {"x": i}) for i in range(1, n + 1)]
         links = links if links is not None else {f"p{i}": 1000 + i for i in range(1, n + 1)}
-        return hv.build_matches_v2(hv.set_nodes(hv.Unit(p, [p]), 7, matches, entrants, links), {})["data"]
+        return hv.mark_invalid(hv.build_matches_v2(hv.set_nodes(hv.Unit(p, [p]), 7, matches, entrants, links), {})["data"])
 
     def test_double_elimination_rounds_are_start_gg_ones(self):
         rows = self.rows(double_elim_4("x", "p1", "p2", "p3", "p4"))
@@ -227,6 +227,22 @@ class SetTests(unittest.TestCase):
     def test_round_robin(self):
         rows = self.rows([match("x", "main", 3, 1, "p1", "p2", pool=2)], "round_robin")
         self.assertEqual((rows[0]["round_text"], rows[0]["phase"], rows[0]["global_bracket_label"]), ("Round 3", "2", "総当たり"))
+
+    def test_an_invalid_score_is_a_dq(self):
+        # before Hivee had DQs: a negative score, a huge margin, or a short score entered for a player who did not show
+        rows = self.rows([match("x", "winners", 1, 1, "p1", "p8", (0, -1)), match("x", "winners", 1, 2, "p2", "p7", (2, 0)),
+                          match("x", "winners", 1, 3, "p3", "p6", (2, 1)), match("x", "winners", 1, 4, "p4", "p5", (1, 0)),
+                          match("x", "winners", 2, 1, "p1", "p2", (99, 0)), match("x", "winners", 2, 2, "p3", "p4", (2, 0))],
+                         fmt="single_elim", n=8)
+        self.assertEqual([(r["dq"], r["winner_score"], r["loser_score"], r.get("invalid_score", False)) for r in rows],
+                         [(True, 0, -1, True), (False, 2, 0, False), (False, 2, 1, False), (True, 0, -1, True),
+                          (True, 0, -1, True), (False, 2, 0, False)])
+        # a 2-0 next to a 3-2 is not short (only a one-game win is)
+        rows = self.rows([match("x", "winners", 1, 1, "p1", "p4", (3, 2)), match("x", "winners", 1, 2, "p2", "p3", (2, 0))])
+        self.assertFalse(any(r["dq"] for r in rows))
+        # a 1-0 where every set of the round is 1-0 (first to 1) is played
+        rows = self.rows([match("x", "winners", 1, 1, "p1", "p4", (1, 0)), match("x", "winners", 1, 2, "p2", "p3", (1, 0))])
+        self.assertFalse(any(r["dq"] for r in rows))
 
     def test_dq_is_marked_like_start_gg(self):
         rows = self.rows([match("x", "winners", 1, 1, "p1", "p4", (1, 0), dq={"participant_id": "p4", "both": False})])
@@ -713,6 +729,9 @@ class RunTests(unittest.TestCase):
         self.assertTrue(self.load(f"{EVENT}/決勝トーナメント/attr.json")["closed_unfinished"])
         placed = [r["placement"] for r in self.load(f"{EVENT}/決勝トーナメント/standings.json")["data"]]
         self.assertNotIn(1, placed)                      # the two still in have no placement
+        st["rows"][0]["placement"] = 1                   # one more placed, still not finished: taken again
+        self.run_once(FakeApi(d))
+        self.assertIn(1, [r["placement"] for r in self.load(f"{EVENT}/決勝トーナメント/standings.json")["data"]])
         st["complete"] = True; st["rows"][0]["placement"], st["rows"][1]["placement"] = 1, 2   # finished later
         self.run_once(FakeApi(d))
         self.assertNotIn("closed_unfinished", self.load(f"{EVENT}/決勝トーナメント/attr.json"))

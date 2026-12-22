@@ -398,12 +398,17 @@ when fewer than two of its placed players are tied to start.gg. A pool stage who
 * A bracket whose standings are complete is taken even when "ended" was not pressed on Hivee (the event is past its end
   time). One not finished 6 hours after its event ended is taken as it stands, as the Challonge classes: the placed players
   and the reported sets, with `closed_unfinished: true` (in `attr.json` of a main event, in `hivee.json` of a class); it is
-  read again while in the 14-day window, so a later finish replaces it. One already ingested and reopened keeps what it had.
+  taken again on every run while in the 14-day window, so more results or a later finish replace it. One ingested finished and
+reopened keeps what it had.
 * A bracket still waiting for an event to go under 6 hours after its event ended counts as a warning. A program whose
   standings answer 404 waits too; only a 404 on the event itself means it is gone.
 
 **Ranking.** Being written here does not put an event in the ranking: the build (spsp-build `HIVEE_RATED_SINCE`) reads
 Hivee events and classes only from the time set there, by the start of the event (a class: of its main event).
+
+**Sets.** A DQ on Hivee is written as on start.gg (`dq: true`, loser score -1), and so is a set with an invalid score, with
+`invalid_score: true`: a negative score, a winner's score above 5 (`MAX_GAME_WINS`), or a one-game win (1-0) in a round
+where another set was won with 2 games or more, as organisers entered for a no-show before Hivee had DQs.
 
 **Players.** A player has a `user_id` only when they linked their start.gg account on Hivee themselves (OAuth). Everyone else
 is `null` in `standings.json`, `seeds.json` and `matches.json`, and their name is not written: this repository is public
