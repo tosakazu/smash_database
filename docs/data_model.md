@@ -405,6 +405,10 @@ when fewer than two of its placed players are tied to start.gg. A pool stage who
 **Ranking.** Being written here does not put an event in the ranking: the build (spsp-build `HIVEE_RATED_SINCE`) reads
 Hivee events and classes only from the time set there, by the start of the event (a class: of its main event).
 
+**Sets.** A DQ on Hivee is written as on start.gg (`dq: true`, loser score -1), and so is a set whose score cannot be a
+played one: a negative score, or a winner's score above 5 (`MAX_GAME_WINS`), as organisers entered for a no-show before
+Hivee had DQs.
+
 **Players.** A player has a `user_id` only when they linked their start.gg account on Hivee themselves (OAuth). Everyone else
 is `null` in `standings.json`, `seeds.json` and `matches.json`, and their name is not written: this repository is public
 and keeps its history. `validate_data.py` therefore does not treat missing ids as an error on these events. A start.gg

@@ -307,7 +307,7 @@ def set_nodes(unit: Unit, id_base: int, matches: list[dict], entrants: list[dict
                 round_n, text = round_info(m, last)
             else:
                 round_n, text = m["round"], f"Round {m['round']}"
-            dq = m["dq"]["participant_id"]
+            dq = m["dq"]["participant_id"] or score_dq(m)
             slots = []
             for s in m["slots"]:
                 p = s["participant_id"]
@@ -320,8 +320,22 @@ def set_nodes(unit: Unit, id_base: int, matches: list[dict], entrants: list[dict
     return out
 
 
+MAX_GAME_WINS = 5      # a set's winner wins at most this many games (first to 5); more is not a played score
+
+
+def score_dq(m: dict) -> str | None:
+    """The loser of a set whose score cannot be a played one, as a DQ: before Hivee had DQs, organisers entered a negative
+    score or a huge margin for a player who did not show (2026-12-22 user decision). None when the score looks played."""
+    scores = {s["participant_id"]: s.get("score") for s in m["slots"]}
+    loser = next((p for p in scores if p != m["winner_id"]), None)
+    vals = [v for v in scores.values() if v is not None]
+    if any(v < 0 for v in vals) or (vals and max(vals) > MAX_GAME_WINS):
+        return loser
+    return None
+
+
 def placed_rows(standings: dict) -> list[dict]:
-    """Standings rows with a placement (Hivee gives none to a disqualified entrant)."""
+    """Standings rows with a placement (a disqualified entrant has one too, with disqualified: true, as on start.gg)."""
     return [r for r in standings["rows"] if r["placement"] is not None]
 
 

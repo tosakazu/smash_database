@@ -228,6 +228,13 @@ class SetTests(unittest.TestCase):
         rows = self.rows([match("x", "main", 3, 1, "p1", "p2", pool=2)], "round_robin")
         self.assertEqual((rows[0]["round_text"], rows[0]["phase"], rows[0]["global_bracket_label"]), ("Round 3", "2", "総当たり"))
 
+    def test_a_score_that_cannot_be_played_is_a_dq(self):
+        # before Hivee had DQs: a negative score, or a huge margin, entered for a player who did not show
+        rows = self.rows([match("x", "winners", 1, 1, "p1", "p4", (0, -1)), match("x", "winners", 1, 2, "p2", "p3", (99, 0)),
+                          match("x", "winners", 2, 1, "p1", "p2", (3, 2))])
+        self.assertEqual([(r["dq"], r["winner_score"], r["loser_score"]) for r in rows],
+                         [(True, 0, -1), (True, 0, -1), (False, 3, 2)])
+
     def test_dq_is_marked_like_start_gg(self):
         rows = self.rows([match("x", "winners", 1, 1, "p1", "p4", (1, 0), dq={"participant_id": "p4", "both": False})])
         self.assertEqual((rows[0]["dq"], rows[0]["winner_id"], rows[0]["winner_score"], rows[0]["loser_score"]), (True, 1001, 0, -1))
