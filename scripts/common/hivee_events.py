@@ -282,6 +282,14 @@ def round_info(match: dict, last: dict[str, int]) -> tuple[int, str]:
     return r, named("")
 
 
+INVALID_SCORE_IDS: set[int] = set()      # set ids written as a DQ for an invalid score (marked on the rows by mark_invalid)
+
+
+def mark_invalid(rows: list[dict]) -> list[dict]:
+    """Rows of sets with an invalid score get invalid_score: true (they are DQs already: dq true, loser score -1)."""
+    return [{**r, "invalid_score": True} if r.get("match_id") in INVALID_SCORE_IDS else r for r in rows]
+
+
 def set_nodes(unit: Unit, id_base: int, matches: list[dict], entrants: list[dict], links: dict[str, int],
               phase_name: str | None = None) -> list[tuple[dict, dict, dict]]:
     """Finished sets in the shape of start.gg set nodes, for build_matches_v2. id_base: the event id of the unit.
@@ -295,6 +303,7 @@ def set_nodes(unit: Unit, id_base: int, matches: list[dict], entrants: list[dict
         for m in ms:
             last[m["bracket"]] = max(last.get(m["bracket"], 0), m["round"])
         elimination = program["format"] in ("single_elim", "double_elim")
+        needed = wins_needed(ms)
         phase = {"id": id_base * 100 + order, "name": phase_name or program["title"], "phaseOrder": order,
                  "numSeeds": sum(1 for e in entrants if any(q["program_id"] == pid for q in e["programs"])),
                  "bracketType": BRACKET_TYPE[program["format"]]}
@@ -308,20 +317,68 @@ def set_nodes(unit: Unit, id_base: int, matches: list[dict], entrants: list[dict
             else:
                 round_n, text = m["round"], f"Round {m['round']}"
             dq = m["dq"]["participant_id"]
+            invalid = dq is None and score_dq(m, needed) is not None
+            if invalid:
+                dq = score_dq(m, needed)       # an invalid score: written as a DQ, with invalid_score: true
             slots = []
             for s in m["slots"]:
                 p = s["participant_id"]
                 score = s["score"] if dq is None else (-1 if p == dq else 0)      # start.gg marks a DQ by score -1
                 slots.append({"entrant": {"id": p, "participants": [{"user": {"id": links[p]}}] if p in links else []},
                               "standing": {"stats": {"score": {"value": score}}}})
+            if invalid:
+                INVALID_SCORE_IDS.add(id_base * 10000 + n)
             node = {"id": id_base * 10000 + n, "round": round_n, "fullRoundText": text, "winnerId": m["winner_id"],
                     "state": 3, "startedAt": to_unix(m["started_at"]), "completedAt": to_unix(m["ended_at"]), "slots": slots}
             out.append((node, phase, {"id": phase["id"] * 1000 + m["pool"], "displayIdentifier": str(m["pool"])}))
     return out
 
 
+MAX_GAME_WINS = 5      # a set's winner wins at most this many games (first to 5); more is not a played score
+
+
+def _winner_score(m: dict):
+    return next((s.get("score") for s in m["slots"] if s["participant_id"] == m["winner_id"]), None)
+
+
+def _played_score(m: dict) -> bool:
+    vals = [s.get("score") for s in m["slots"] if s.get("score") is not None]
+    return bool(vals) and min(vals) >= 0 and max(vals) <= MAX_GAME_WINS
+
+
+def wins_needed(ms: list[dict]) -> dict[tuple, int]:
+    """(bracket, round) → the most games a winner took in that round's played sets."""
+    out: dict[tuple, int] = {}
+    for m in ms:
+        if m["state"] == "completed" and not m["dq"]["participant_id"] and not m["dq"]["both"] and _played_score(m):
+            w = _winner_score(m)
+            if w is not None:
+                k = (m["bracket"], m["round"])
+                out[k] = max(out.get(k, 0), w)
+    return out
+
+
+def score_dq(m: dict, needed: dict[tuple, int] | None = None) -> str | None:
+    """The loser of a set with an invalid score, taken as a DQ (2026-12-22 user decision): before Hivee had DQs,
+    organisers entered a no-show as a negative score, a huge margin, or a one-game win (1-0) in a round where another set
+    was played to 2 or more (only a win of one game counts as short: a 2-0 next to a 3-2 may be a typo of either).
+    None when the score looks played; a set without scores (a win entered alone) is played."""
+    scores = {s["participant_id"]: s.get("score") for s in m["slots"]}
+    loser = next((p for p in scores if p != m["winner_id"]), None)
+    vals = [v for v in scores.values() if v is not None]
+    if not vals:
+        return None
+    if not _played_score(m):
+        return loser
+    w = _winner_score(m)
+    need = (needed or {}).get((m["bracket"], m["round"]))
+    if w == 1 and need is not None and need >= 2:
+        return loser
+    return None
+
+
 def placed_rows(standings: dict) -> list[dict]:
-    """Standings rows with a placement (Hivee gives none to a disqualified entrant)."""
+    """Standings rows with a placement (a disqualified entrant has one too, with disqualified: true, as on start.gg)."""
     return [r for r in standings["rows"] if r["placement"] is not None]
 
 
@@ -671,6 +728,7 @@ def write_main(store: Store, event: dict, unit: Unit, standings: dict, matches, 
     d = Path(path)
     placements = {r["user_id"]: r["placement"] for r in table if r["user_id"] is not None}
     sets = build_matches_v2(set_nodes(unit, row["event_id"], matches, entrants, links), placements)
+    sets["data"] = mark_invalid(sets["data"])
     # everything is computed before the first file is written: a failure leaves no half-written event behind
     attr = main_attr(event, unit, row["event_id"], store.region, len(rows))
     if unfinished:
@@ -757,7 +815,7 @@ def write_class(store: Store, event: dict, unit: Unit, standings: dict, matches,
     attr["url"] = event["url"]      # the class page links to Hivee, where it was run (2026-12-20 user decision)
     nodes = set_nodes(unit, -attr["event_id"], matches, entrants, links, phase_name=f"{unit.letter}クラス")
     # learned as sets of the parent event by the ranking build, which needs both players
-    sets = [{**m, "source": SOURCE} for m in build_matches_v2(nodes, {})["data"]
+    sets = [{**m, "source": SOURCE} for m in mark_invalid(build_matches_v2(nodes, {})["data"])
             if m["winner_id"] is not None and m["loser_id"] is not None]
     row = store.row(event, unit.program, main=False)
     if row["path"] and row["path"] != vdir.as_posix():
@@ -842,6 +900,19 @@ def one_account_once(unit: Unit, entrants: list[dict], links: dict[str, int], na
     return {p: uid for p, uid in links.items() if uid not in doubled}
 
 
+def taken_unfinished(path: str) -> bool:
+    """Whether what is at path was taken as it stood, never finished (closed_unfinished): it is taken again each run."""
+    for name in (SOURCE_FILE, "attr.json"):
+        p = Path(path) / name
+        if p.exists():
+            try:
+                if json.loads(p.read_text(encoding="utf-8")).get("closed_unfinished"):
+                    return True
+            except ValueError:
+                pass
+    return False
+
+
 def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> tuple[set[str], int]:
     """Write one listed Hivee event. Returns the program ids whose files stay, and the number of warnings."""
     label = f"{one_line(listed['title'])} ({listed['url']})"
@@ -902,7 +973,7 @@ def ingest_event(api: HiveeApi, store: Store, listed: dict, startgg, cls) -> tup
             unfinished = not st["complete"]
             if unfinished:
                 row = store.registry.get(unit.program["id"])
-                if row and row["path"] and store.owns(row, row["path"]):
+                if row and row["path"] and store.owns(row, row["path"]) and not taken_unfinished(row["path"]):
                     raise Wait("not finished (reopened?): what was ingested stays", quiet=True)
                 if ended_ago < CLOSE_AFTER_HOURS * 3600:
                     raise Wait("not finished", quiet=True)
