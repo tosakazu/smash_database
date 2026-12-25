@@ -3,6 +3,10 @@
 start.gg event.publishing.bracket / .seeding is a bool for the whole event or {"<phase id>": bool} (2026-10-28, e.g.
 新京都DSW#75 {"2408538": false}). Unpublished phases are not returned by the API at all.
 """
+import json
+import os
+import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -107,6 +111,49 @@ class KeepUntil(unittest.TestCase):
         self.assertEqual(keep_until(s, s + 5 * h), s + 24 * h)        # same-day event: still 24h
         self.assertEqual(keep_until(s, s + 36 * h), s + 36 * h)       # two-day tournament: until it ends
         self.assertEqual(keep_until(s, s + 30 * 24 * h), s + 96 * h)  # far-off end: capped
+
+
+class CarryOverDeleted(unittest.TestCase):
+    """An event of --prev that has not started and whose tournament is not in upcoming.json: dropped only when deleted."""
+
+    def run_main(self, prev, gql, listed=()):
+        with tempfile.TemporaryDirectory() as d:
+            up, pv, out = (os.path.join(d, n) for n in ('up.json', 'prev.json', 'out.json'))
+            with open(up, 'w') as f:
+                json.dump({'tournaments': [{'tournament_id': t, 'events': []} for t in listed]}, f)
+            with open(pv, 'w') as f:
+                json.dump({'events': prev}, f)
+            argv = ['x', '--upcoming', up, '--out', out, '--prev', pv, '--token', 't']
+            with mock.patch('sys.argv', argv), mock.patch.object(fue, 'gql', gql):
+                fue.main()
+            with open(out) as f:
+                return json.load(f)
+
+    @staticmethod
+    def ev(tid, start_in_hours):
+        return {'tournament_id': tid, 'start_at': int(time.time() + start_in_hours * 3600), 'end_at': None,
+                'entrants': [{'uid': tid * 10, 'tag': 'x'}]}
+
+    def test_deleted_is_dropped_and_existing_is_kept(self):
+        asked = []
+
+        def gql(token, query, variables, retries=4):
+            asked.append(variables['tid'])
+            alive = variables['tid'] != 1
+            return {'tournament': {'id': variables['tid']} if alive else None, 'event': {'id': variables['eid']} if alive else None}
+        out = self.run_main({'11': self.ev(1, 5), '12': self.ev(2, 5), '13': self.ev(3, -2), '14': self.ev(4, 5)}, gql, listed=[4])
+        self.assertEqual(sorted(out['events']), ['12', '13', '14'])
+        self.assertEqual(sorted(out['by_uid']), ['20', '30', '40'])
+        self.assertEqual(sorted(asked), [1, 2])   # started or still listed: not asked
+
+    def test_failed_check_keeps_the_event(self):
+        def gql(*a, **k):
+            raise RuntimeError('429')
+        self.assertEqual(list(self.run_main({'11': self.ev(1, 5)}, gql)['events']), ['11'])
+
+    def test_only_one_missing_keeps_the_event(self):
+        gql = lambda *a, **k: {'tournament': {'id': 1}, 'event': None}  # noqa: E731
+        self.assertEqual(list(self.run_main({'11': self.ev(1, 5)}, gql)['events']), ['11'])
 
 
 if __name__ == '__main__':

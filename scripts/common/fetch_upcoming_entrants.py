@@ -17,6 +17,7 @@ Output: --out (in spsp, site/data/upcoming_entrants.json). Moved from spsp/downl
 
 end_at (2026-11-21) = the tournament's scheduled end. An event stays in the file until the tournament ends (keep_until):
 the site shows pools and entrants' characters while it is running, including day 2 of a two-day tournament.
+An event that has not started is dropped earlier when its tournament was deleted on start.gg (is_deleted).
 
 seed / pg / bracket are only present when the first phase's bracket and seeding are both published on start.gg
 (event.publishing.bracket / .seeding, true or per phase) and the phase has seeds. Unpublished phases are not returned by the
@@ -74,6 +75,12 @@ query($pid: ID!, $page: Int!) {
       nodes { id displayIdentifier bracketUrl startAt wave { identifier startAt } progressionsOut { id } }
     }
   }
+}'''
+
+EXISTS_QUERY = '''
+query($tid: ID!, $eid: ID!) {
+  tournament(id: $tid) { id }
+  event(id: $eid) { id }
 }'''
 
 PHASE_SEEDS_QUERY = '''
@@ -257,6 +264,17 @@ def keep_until(start, end):
     return min(max(floor, end or 0), start + KEEP_MAX_AFTER_START_SEC)
 
 
+def is_deleted(token, tid, eid):
+    """True only when start.gg answers that neither the tournament nor the event exists (cancelled and deleted).
+    A failed request is not an answer: False, so the previous record stays."""
+    try:
+        data = gql(token, EXISTS_QUERY, {'tid': tid, 'eid': eid})
+    except Exception as e:
+        print(f'  existence check failed eid={eid}: {e}', file=sys.stderr)
+        return False
+    return data.get('tournament') is None and data.get('event') is None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--upcoming', required=True, help='Output of fetch_upcoming.py (upcoming.json)')
@@ -341,7 +359,10 @@ def main():
         sys.exit(1)
 
     # Carry over tournaments from the previous file that should still be kept (until the tournament ends, keep_until)
-    # (upcoming.json does not include tournaments that already started, so same-day events are preserved here)
+    # (upcoming.json does not include tournaments that already started, so same-day events are preserved here).
+    # An event that has not started although its tournament is not in upcoming.json is either a tournament that is
+    # running / has odd dates (keep) or one deleted on start.gg (drop), so start.gg is asked about it
+    listed = {t.get('tournament_id') for t in up.get('tournaments', [])}
     try:
         if not args.prev:
             raise OSError('no --prev')
@@ -352,6 +373,10 @@ def main():
             if ev.get('end_at') is None and end_of.get(eid):
                 ev['end_at'] = end_of[eid]
             if eid not in events and st and keep_until(st, ev.get('end_at')) > now:
+                tid = ev.get('tournament_id')
+                if st > now and tid and tid not in listed and is_deleted(token, tid, int(eid)):
+                    print(f'  dropped eid={eid}: deleted on start.gg', file=sys.stderr)
+                    continue
                 events[eid] = ev
     except (OSError, ValueError):
         pass
