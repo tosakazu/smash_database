@@ -1,0 +1,35 @@
+{
+  "event_id": 1773562,
+  "event_name": "Singles Tournament",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2479857,
+      "name": "トーナメント",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 12,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3562908,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2479859,
+      "name": "B class",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 4,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3562910,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}

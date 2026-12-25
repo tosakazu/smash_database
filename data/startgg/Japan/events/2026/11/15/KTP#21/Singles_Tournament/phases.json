@@ -1,0 +1,49 @@
+{
+  "event_id": 1745643,
+  "event_name": "Singles Tournament",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2443978,
+      "name": "Round1",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 19,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3515901,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2443979,
+      "name": "TOP8",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3515902,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2443980,
+      "name": "B class",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 11,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3515903,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
