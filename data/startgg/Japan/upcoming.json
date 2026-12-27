@@ -1,11 +1,11 @@
 {
-  "generated_at": 1798394683,
+  "generated_at": 1798405485,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 27,
+  "count": 28,
   "tournaments": [
     {
       "tournament_id": 986154,
@@ -86,14 +86,14 @@
       "city": "神戸市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 17,
+      "num_attendees": 21,
       "url": "/tournament/weekly-5-kamisuma-weekly-5",
       "events": [
         {
           "event_id": 1778969,
           "event_slug": "tournament/weekly-5-kamisuma-weekly-5/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 16,
+          "num_entrants": 19,
           "type": 1,
           "start_at": 1798452000
         }
@@ -595,6 +595,29 @@
           "num_entrants": 2,
           "type": 1,
           "start_at": 1800000000
+        }
+      ]
+    },
+    {
+      "tournament_id": 978028,
+      "tournament_slug": "tournament/top-3-maesuma-top-3",
+      "tournament_name": "マエスマ'TOP#3 / Maesuma'TOP#3",
+      "start_at": 1800063000,
+      "end_at": 1800183600,
+      "is_online": false,
+      "city": "大阪市",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 385,
+      "url": "/tournament/top-3-maesuma-top-3",
+      "events": [
+        {
+          "event_id": 1762483,
+          "event_slug": "tournament/top-3-maesuma-top-3/event/singles-tournament",
+          "event_name": "Singles Tournament",
+          "num_entrants": 385,
+          "type": 1,
+          "start_at": 1800063000
         }
       ]
     },
