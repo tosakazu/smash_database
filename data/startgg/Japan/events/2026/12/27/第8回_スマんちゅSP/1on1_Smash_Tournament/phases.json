@@ -1,0 +1,61 @@
+{
+  "event_id": 1767428,
+  "event_name": "1on1 Smash Tournament",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2471861,
+      "name": "予選/Pools",
+      "order": 1,
+      "bracket_type": "ROUND_ROBIN",
+      "num_seeds": 20,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3551176,
+          "display": "1"
+        },
+        {
+          "id": 3551177,
+          "display": "2"
+        },
+        {
+          "id": 3572168,
+          "display": "3"
+        },
+        {
+          "id": 3572169,
+          "display": "4"
+        }
+      ]
+    },
+    {
+      "id": 2471862,
+      "name": "本戦/Top8",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3551178,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2487049,
+      "name": "Bクラス/Bclass",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 12,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3572167,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "event_id": 1772118,
+  "event_name": "シングルス/Singles",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2477974,
+      "name": "TOP 48",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 52,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3560478,
+          "display": "1"
+        },
+        {
+          "id": 3560565,
+          "display": "2"
+        },
+        {
+          "id": 3560566,
+          "display": "3"
+        },
+        {
+          "id": 3560567,
+          "display": "4"
+        }
+      ]
+    },
+    {
+      "id": 2477975,
+      "name": "Aクラス",
+      "order": 2,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 24,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3560479,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2477976,
+      "name": "Bクラス",
+      "order": 3,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 28,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3560480,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
