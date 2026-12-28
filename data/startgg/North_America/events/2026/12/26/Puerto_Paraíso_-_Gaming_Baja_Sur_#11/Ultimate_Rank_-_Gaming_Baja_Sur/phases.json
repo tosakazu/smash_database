@@ -1,0 +1,63 @@
+{
+  "event_id": 1771841,
+  "event_name": "Ultimate Rank - Gaming Baja Sur",
+  "has_class_phases": true,
+  "phases": [
+    {
+      "id": 2477588,
+      "name": "Bracket",
+      "order": 1,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 42,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3559921,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2477589,
+      "name": "Amateur Bracket",
+      "order": 2,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 26,
+      "is_class": true,
+      "phase_groups": [
+        {
+          "id": 3559922,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2477590,
+      "name": "Semi Pro",
+      "order": 3,
+      "bracket_type": "SINGLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3559923,
+          "display": "1"
+        }
+      ]
+    },
+    {
+      "id": 2477591,
+      "name": "Top 8",
+      "order": 4,
+      "bracket_type": "DOUBLE_ELIMINATION",
+      "num_seeds": 8,
+      "is_class": false,
+      "phase_groups": [
+        {
+          "id": 3559924,
+          "display": "1"
+        }
+      ]
+    }
+  ]
+}
