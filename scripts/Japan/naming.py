@@ -287,6 +287,20 @@ def _kanji_numbers_to_arabic(s: str) -> str:
     return re.sub(r'(?<=\d)[﹅・．](?=\d)', '.', s)
 
 
+# 番号の書き方が決まった形でない大会名 → 「#N」に直してから回数・個別ラベルを取る
+_NUMBER_NOTATION_FIXES = [
+    (re.compile(r'^渋谷\s*["“”]達["“”]\s*FINAL(?![A-Za-z])'), '渋谷"達" #156'),   # 最終回 = #155 の次 (2026-12-29 ユーザー指定)
+    (re.compile(r'^渋谷\s*["“”]達["“”]\s*(\d+)(?=\s|$)'), r'渋谷"達" #\1'),      # 渋谷”達”36 shibuya -tatsu- (# の付け忘れ)
+]
+
+
+def _fix_number_notation(name: str) -> str:
+    for pat, rep in _NUMBER_NOTATION_FIXES:
+        name, n = pat.subn(rep, name, count=1)
+        if n: break
+    return name
+
+
 @functools.lru_cache(maxsize=None)   # 大会名だけの純関数。13 万回呼ばれるので (build 5 秒)
 def tournament_series_number(name: str) -> int | float | None:
     """大会名から開催回数 (ナンバリング) を抽出. 取れない場合 None.
@@ -301,7 +315,7 @@ def tournament_series_number(name: str) -> int | float | None:
     戻り値は整数なら int、小数ナンバリングのみ float。
     """
     if not name: return None
-    s = name.translate(str.maketrans('０１２３４５６７８９', '0123456789'))
+    s = _fix_number_notation(name).translate(str.maketrans('０１２３４５６７８９', '0123456789'))
     # 漢数字 → アラビア (合成対応: 拾玖=19。﹅・． は小数点として '.' へ)
     s = _kanji_numbers_to_arabic(s)
     # English ordinals → number
@@ -710,6 +724,7 @@ def tournament_award_label(name: str) -> str:
       - !/！ の表記揺れ collapse.
     """
     if not name: return ''
+    name = _fix_number_notation(name)
     # スマパ / クロブラ等の特殊 brand は専用ハンドラに委譲
     special = _match_special_brand(name)
     if special is not None: return special
@@ -767,6 +782,7 @@ def tournament_individual_label(name: str) -> str:
         九龍-KOWLOON-#17 → 九龍#17, マエスマ'TOP#5 → マエスマTOP#5.
     """
     if not name: return ''
+    name = _fix_number_notation(name)
     special = _match_special_brand_individual(name)
     if special is not None: return special
     s = _normalize_brand_common(name)

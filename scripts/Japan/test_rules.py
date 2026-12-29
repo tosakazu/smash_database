@@ -193,6 +193,10 @@ class NamingTests(unittest.TestCase):
             ("第3回 マエスマTOP", "マエスマTOP", 3),
             ("スマバトNEXUS１/SUMABATO NEXUS 1", "スマバトNEXUS", 1),
             ("スマバトSP68", "スマバト", 68),
+            ("渋谷”達”36 shibuya -tatsu-", '渋谷"達"', 36),          # # の付け忘れ
+            ('渋谷"達" FINAL shibuya -tatsu-', '渋谷"達"', 156),       # 最終回 = #155 の次
+            ('渋谷"達" #155 shibuya -tatsu-', '渋谷"達"', 155),
+            ('渋谷"達" 優勝者杯#1', '渋谷"達"', 1),
         ):
             with self.subTest(tname=tname):
                 self.assertEqual(naming.tournament_series(tname), series)
@@ -200,7 +204,11 @@ class NamingTests(unittest.TestCase):
 
     def test_award_label_drops_the_number_individual_keeps_it(self):
         self.assertEqual(naming.tournament_award_label("篝火#10"), "篝火")
+        self.assertEqual(naming.tournament_award_label("渋谷”達”36 shibuya -tatsu-"), '渋谷"達"')
+        self.assertEqual(naming.tournament_award_label('渋谷"達" FINAL shibuya -tatsu-'), '渋谷"達"')
         self.assertEqual(naming.tournament_individual_label("篝火#10"), "篝火#10")
+        self.assertEqual(naming.tournament_individual_label("渋谷”達”36 shibuya -tatsu-"), '渋谷"達"#36')
+        self.assertEqual(naming.tournament_individual_label('渋谷"達" FINAL shibuya -tatsu-'), '渋谷"達"#156')
 
     def test_cancelled_and_test_page(self):
         self.assertTrue(naming.is_cancelled("【中止】スマバト SP #50"))
