@@ -1,11 +1,11 @@
 {
-  "generated_at": 1798621483,
+  "generated_at": 1798632403,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 24,
+  "count": 25,
   "tournaments": [
     {
       "tournament_id": 986161,
@@ -493,14 +493,14 @@
       "city": "大阪市",
       "venue_name": "",
       "country_code": "JP",
-      "num_attendees": 392,
+      "num_attendees": 393,
       "url": "/tournament/top-3-maesuma-top-3",
       "events": [
         {
           "event_id": 1762483,
           "event_slug": "tournament/top-3-maesuma-top-3/event/singles-tournament",
           "event_name": "Singles Tournament",
-          "num_entrants": 392,
+          "num_entrants": 393,
           "type": 1,
           "start_at": 1800063000
         }
@@ -547,6 +547,29 @@
           "event_slug": "tournament/sazanka-1/event/1on1",
           "event_name": "1on1",
           "num_entrants": 9,
+          "type": 1,
+          "start_at": 1800158400
+        }
+      ]
+    },
+    {
+      "tournament_id": 987502,
+      "tournament_slug": "tournament/13-34",
+      "tournament_name": "ぐーすま#13",
+      "start_at": 1800158400,
+      "end_at": 1800183600,
+      "is_online": false,
+      "city": "岐阜市",
+      "venue_name": "",
+      "country_code": "JP",
+      "num_attendees": 1,
+      "url": "/tournament/13-34",
+      "events": [
+        {
+          "event_id": 1782365,
+          "event_slug": "tournament/13-34/event/super-smash-bros-ultimate-singles",
+          "event_name": "ぐーすま",
+          "num_entrants": 1,
           "type": 1,
           "start_at": 1800158400
         }
