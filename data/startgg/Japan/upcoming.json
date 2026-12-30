@@ -1,35 +1,12 @@
 {
-  "generated_at": 1798610674,
+  "generated_at": 1798621483,
   "country_code": "JP",
   "country_codes": [
     "JP"
   ],
   "lookahead_days": 21,
-  "count": 25,
+  "count": 24,
   "tournaments": [
-    {
-      "tournament_id": 986160,
-      "tournament_slug": "tournament/50-8",
-      "tournament_name": "雷影杯#50",
-      "start_at": 1798599600,
-      "end_at": 1798617600,
-      "is_online": false,
-      "city": "川崎市",
-      "venue_name": "",
-      "country_code": "JP",
-      "num_attendees": 11,
-      "url": "/tournament/50-8",
-      "events": [
-        {
-          "event_id": 1779497,
-          "event_slug": "tournament/50-8/event/super-smash-bros-ultimate-singles",
-          "event_name": "雷影杯",
-          "num_entrants": 11,
-          "type": 1,
-          "start_at": 1798599600
-        }
-      ]
-    },
     {
       "tournament_id": 986161,
       "tournament_slug": "tournament/51-4",
@@ -109,9 +86,17 @@
       "city": "横浜市",
       "venue_name": "おださがプラザ",
       "country_code": "JP",
-      "num_attendees": 2,
+      "num_attendees": 3,
       "url": "/tournament/gg-24-kannai-gg",
       "events": [
+        {
+          "event_id": 1780808,
+          "event_slug": "tournament/gg-24-kannai-gg/event/kannai-gg-sp-1on1-7",
+          "event_name": "kannai-gg/スマブラSP 1on1 夜の部",
+          "num_entrants": 2,
+          "type": 1,
+          "start_at": 1799056800
+        },
         {
           "event_id": 1780801,
           "event_slug": "tournament/gg-24-kannai-gg/event/kannai-gg-sp-1on1",
@@ -119,14 +104,6 @@
           "num_entrants": 1,
           "type": 1,
           "start_at": 1799035200
-        },
-        {
-          "event_id": 1780808,
-          "event_slug": "tournament/gg-24-kannai-gg/event/kannai-gg-sp-1on1-7",
-          "event_name": "kannai-gg/スマブラSP 1on1 夜の部",
-          "num_entrants": 1,
-          "type": 1,
-          "start_at": 1799056800
         }
       ]
     },
